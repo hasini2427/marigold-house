@@ -8,7 +8,9 @@
 //   fill    choose what goes in the gap (___). The first option is right.
 //   order   tap the lines in the right order. "lines" is the right order.
 //   type    type the answer
+// German lessons have a few extras: see js/data/lessons-german.js.
 
+import { GERMAN_LESSONS } from "./data/lessons-german.js";
 import { HTML_LESSONS } from "./data/lessons-html.js";
 import { JAVASCRIPT_LESSONS } from "./data/lessons-javascript.js";
 import { PYTHON_LESSONS } from "./data/lessons-python.js";
@@ -18,6 +20,7 @@ import { state } from "./state.js";
 export const COURSES = {
   code: { name: "Coding", detail: "Python, JavaScript, HTML and CSS", books: { Python: PYTHON_LESSONS, JavaScript: JAVASCRIPT_LESSONS, "HTML and CSS": HTML_LESSONS } },
   trading: { name: "Trading", detail: "Shares, charts and risk. For learning only, not financial advice", books: { Trading: TRADING_LESSONS } },
+  german: { name: "German", detail: "First words, simple sentences, and how they sound", books: { German: GERMAN_LESSONS } },
 };
 
 function cut(subject, lesson) {

@@ -1,6 +1,6 @@
 # Marigold House
 
-A cozy match-3 game that teaches coding and the basics of trading. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
+A cozy match-3 game that teaches coding, the basics of trading and beginner German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
 
 **[Play it here](https://hasini2427.github.io/marigold-house/)**
 
@@ -18,14 +18,17 @@ A cozy match-3 game that teaches coding and the basics of trading. Win levels, e
 | ![A match-3 level](docs/level.png) | ![Choosing a style for the sofa](docs/style.png) |
 | ![A question during a level](docs/question.png) | ![The garden](docs/garden.png) |
 
-![The game on a phone](docs/phone.png)
+| The game on a phone | A German lesson |
+|---|---|
+| ![The game on a phone](docs/phone.png) | ![A German lesson with words to tap and hear](docs/german.png) |
 
 ## Features
 
 - **40 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 40 the harder half comes round again.
 - **Five power-ups**, and big blasts when you swap two of them together.
 - **4 rooms and 31 things to repair**, each in three styles. Tap a finished object to change it for free.
-- **58 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, and 27 about shares, charts and risk. You can switch at any time.
+- **95 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 27 about shares, charts and risk, and 37 of beginner German. You can switch at any time.
+- **German out loud.** Tap a word to hear it, in any browser that has a German voice.
 - **A notebook** that keeps every lesson you have finished.
 - **Original SVG art, and music made in the browser.** There are no image or audio files.
 - **Mouse, touch and keyboard**, phones and computers, and support for reduced motion.
@@ -43,6 +46,7 @@ Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
 | `js/screens/play.js` | Turns taps and keys into moves, and plays those steps as animations |
 | `js/screens/house.js` | The room, the to-do list and choosing a style |
 | `js/learning.js` | Cuts long lessons into mini-lessons and picks the next question |
+| `js/parts/speak.js` | Reads German words out loud with the Web Speech API |
 | `js/data/` | Levels, rooms and lessons |
 | `js/art/` | The drawings: tiles, furniture, rooms and the cat |
 | `js/sound.js` | Music and sounds, made with the Web Audio API |
@@ -66,6 +70,7 @@ With [Node.js](https://nodejs.org) installed:
 
 ```
 node tests/board.test.mjs
+node tests/lessons.test.mjs
 ```
 
-This checks the rules, and a simple computer player wins every level to prove that it is possible. `node tests/balance.mjs` uses the same player to work out how many moves each level should give.
+The first checks the rules, and a simple computer player wins every level to prove that it is possible. The second checks that every lesson has a card, questions and answers. `node tests/balance.mjs` uses the same player to work out how many moves each level should give.

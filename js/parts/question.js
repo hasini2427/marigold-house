@@ -9,9 +9,19 @@ import { escapeHTML } from "./panel.js";
 const codeBox = (code) => (code ? `<pre class="code">${escapeHTML(code).replace("___", '<span class="gap">?</span>')}</pre>` : "");
 const chartBox = (step) => (step.chart ? `<div class="chart-box">${chartSVG(step.chart, step)}</div>` : "");
 
+const lineBox = (line) => (line ? `<p class="line" lang="de">${escapeHTML(line).replace("___", '<span class="gap">?</span>')}</p>` : "");
+
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const wordList = (words) => (words ? `<div class="words">${words.map(([german, english]) => `
+  <button class="word" data-say="${escapeHTML(german)}">${SPEAKER}<b lang="de">${escapeHTML(german)}</b> <span>${escapeHTML(english)}</span></button>`).join("")}</div>` : "");
+
+// Makes typed answers easier to compare: ue counts as ü, and capitals don't matter.
+const plain = (text) => text.trim().replace(/[;.!?]$/, "").toLowerCase()
+  .replace(/[äöüß]/g, (letter) => ({ ä: "ae", ö: "oe", ü: "ue", ß: "ss" })[letter]);
+
 export const cardHTML = (step) => `
   ${step.teach.map((text) => `<p>${text}</p>`).join("")}
-  ${codeBox(step.code)}${chartBox(step)}
+  ${codeBox(step.code)}${wordList(step.words)}${chartBox(step)}
   ${step.output ? `<p class="small">It prints:</p><pre class="printed">${escapeHTML(step.output)}</pre>` : ""}
   ${step.shows ? `<p class="small">It looks like this:</p><div class="printed">${step.shows}</div>` : ""}`;
 
@@ -19,6 +29,7 @@ export const cardHTML = (step) => `
 // and read why. There is one try: a wrong answer shows the right one.
 export function showQuestion(place, step, done) {
   const isCode = Boolean(step.code) || step.options?.some((option) => option.includes("<"));
+  const glue = step.sentence ? " " : "\n";
   const looksLikeCode = step.lines?.some((line) => /[=<:;(]/.test(line));
 
   function finish(right, answer) {
@@ -39,7 +50,7 @@ export function showQuestion(place, step, done) {
     next.scrollIntoView({ block: "nearest" });
   }
 
-  const title = `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${chartBox(step)}`;
+  const title = `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${lineBox(step.line)}${chartBox(step)}`;
 
   if (step.options) {
     place.innerHTML = `${title}<div class="options ${isCode ? "is-code" : ""}">
@@ -60,7 +71,7 @@ export function showQuestion(place, step, done) {
     const input = place.querySelector("input");
     place.querySelector("form").addEventListener("submit", (event) => {
       event.preventDefault();
-      finish(input.value.trim().replace(/;$/, "").toLowerCase() === step.answer.toLowerCase(), step.answer);
+      finish(plain(input.value) === plain(step.answer), step.answer);
     });
     return;
   }
@@ -69,8 +80,8 @@ export function showQuestion(place, step, done) {
   let chosen = [];
   const pieces = shuffle(step.lines);
   if (pieces.join() === step.lines.join()) pieces.reverse();
-  place.innerHTML = `${title}<p class="small">Tap the lines in order: first, second, and so on.</p>
-    <div class="options ${looksLikeCode ? "is-code" : ""}">${pieces.map((line, i) => `<button class="option" data-line="${i}"><span class="order-number"></span>${escapeHTML(line)}</button>`).join("")}</div>
+  place.innerHTML = `${title}<p class="small">Tap the ${step.sentence ? "words" : "lines"} in order: first, second, and so on.</p>
+    <div class="options ${looksLikeCode ? "is-code" : ""} ${step.sentence ? "is-sentence" : ""}">${pieces.map((line, i) => `<button class="option" data-line="${i}"><span class="order-number"></span>${escapeHTML(line)}</button>`).join("")}</div>
     <button class="big-button" id="check" disabled>Check</button>`;
   place.querySelectorAll("[data-line]").forEach((button) => button.addEventListener("click", () => {
     const line = pieces[button.dataset.line];
@@ -82,5 +93,5 @@ export function showQuestion(place, step, done) {
     });
     place.querySelector("#check").disabled = chosen.length < pieces.length;
   }));
-  place.querySelector("#check").addEventListener("click", () => finish(chosen.join("\n") === step.lines.join("\n"), step.lines.join("\n")));
+  place.querySelector("#check").addEventListener("click", () => finish(chosen.join() === step.lines.join(), step.lines.join(glue)));
 }

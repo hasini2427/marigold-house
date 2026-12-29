@@ -12,7 +12,7 @@ export function titleScreen(app, show) {
     <div class="title-back">${sceneSVG("garden", finished)}</div>
     <main class="title-card">
       <h1><span>Marigold</span> <span>House</span></h1>
-      <p>Match, decorate and learn to code or trade.</p>
+      <p>Match, decorate and learn coding, trading or German.</p>
       <button class="big-button is-huge" data-sound="yes">${state.started ? "Continue" : "Play"}</button>
       <button class="text-button" data-sound="no">${state.started ? "Continue" : "Play"} without sound</button>
     </main>

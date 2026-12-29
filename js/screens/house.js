@@ -140,7 +140,11 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
       update();
       say(task.says, "joy");
       app.querySelector("#play").focus();
-      if (isNew && isFinished(roomId)) setTimeout(roomFinished, 1500);
+      if (isNew && isFinished(roomId)) {
+        // Nothing can be pressed until the party starts, so it can't pop up over a level.
+        app.inert = true;
+        setTimeout(roomFinished, 1500);
+      }
     });
     preview(choice);
     lookAt(task);
@@ -173,6 +177,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
   }
 
   function roomFinished() {
+    app.inert = false;
     sounds.win();
     const last = index === ROOM_ORDER.length - 1;
     openPanel({

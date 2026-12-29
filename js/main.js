@@ -2,6 +2,7 @@
 // Starts the game and switches between the two screens.
 
 import { addTileShapes } from "./art/tiles.js";
+import { listenForWords } from "./parts/speak.js";
 import { houseScreen } from "./screens/house.js";
 import { playScreen } from "./screens/play.js";
 import { titleScreen } from "./screens/title.js";
@@ -18,4 +19,5 @@ function show(name, details = {}) {
 }
 
 addTileShapes();
+listenForWords();
 show("title");
