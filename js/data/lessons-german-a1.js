@@ -1,12 +1,13 @@
-// lessons-german.js
+// lessons-german-a1.js
 // German for complete beginners. See learning.js for how a lesson works.
 //
-// Three things are only used here:
+// Four things are only used here:
 //   words      a list of [German, English]. Tap one to hear it.
 //   line       a sentence to look at, with ___ for a gap
+//   accept     other typed answers that are also right
 //   sentence   true when an "order" question is about words, not lines of code
 
-export const GERMAN_LESSONS = {
+export const GERMAN_A1 = {
   hello: {
     topic: "Saying hello",
     steps: [
@@ -34,6 +35,16 @@ export const GERMAN_LESSONS = {
       { ask: "How does the W in Wasser sound?", options: ["Like an English v", "Like an English w", "It is silent"], why: "Wasser sounds like “vasser”." },
       { ask: "Which word has the “eye” sound?", options: ["mein", "Liebe", "Schule"], why: "ei says “eye”, and ie says “ee”. Trick: say the English name of the second letter." },
       { ask: "What does “die Schule” mean?", options: ["the school", "the shoe", "the shop"], why: "sch sounds like sh: “shoo-luh”." },
+
+      { teach: ["<strong>ch</strong> has two sounds. After a, o, u it comes from the throat: <strong>Buch</strong>. After e, i it is a soft hiss: <strong>ich</strong>.", "At the start of a word, <strong>sp</strong> sounds like “shp” and <strong>st</strong> like “sht”."], words: [["das Buch", "the book (throat ch)"], ["das Licht", "the light (soft ch)"], ["der Sport", "sport (shp)"], ["die Stadt", "the city (sht)"]] },
+      { ask: "How does “Stadt” start?", options: ["Like sht", "Like st", "Like ts"], why: "Stadt sounds like “shtat”." },
+      { ask: "Which word has the ch from the throat?", options: ["Buch", "Licht", "ich"], why: "After a, o and u, the ch is made in the throat." },
+      { ask: "How does “Sport” sound in German?", options: ["shport", "sport", "zport"], why: "sp at the start of a word sounds like shp." },
+
+      { teach: ["<strong>eu</strong> and <strong>äu</strong> both sound like “oy”.", "A vowel is short before two consonants (<strong>Bett</strong>) and long before an h or when it is doubled (<strong>Tee</strong>). Most words are stressed at the start, but not after be-, ge- or ver-: ver<strong>ste</strong>hen."], words: [["neun", "nine (oy)"], ["die Häuser", "the houses (oy)"], ["das Bett", "the bed (short e)"], ["der Tee", "the tea (long e)"], ["verstehen", "to understand (ver-STEH-en)"]] },
+      { ask: "How does “eu” sound in neun?", options: ["Like oy in boy", "Like you", "Like ee"], why: "neun sounds like “noyn”." },
+      { ask: "Which word has a long vowel?", options: ["Tee", "Bett", "Wasser"], why: "A doubled vowel is long. Two consonants make the vowel before them short." },
+      { ask: "Which part of “verstehen” is the loudest?", options: ["steh", "ver", "en"], why: "ver- is never stressed: ver-STEH-en." },
     ],
   },
 
@@ -80,7 +91,7 @@ export const GERMAN_LESSONS = {
       { ask: "How do you say 12?", options: ["zwölf", "elf", "zweizehn"], why: "11 and 12 have their own words, just like eleven and twelve." },
       { type: "Type the number 8 in German.", answer: "acht", why: "acht looks a bit like eight." },
 
-      { teach: ["German says big numbers <strong>backwards</strong>. 21 is “one and twenty”, all in one word: <strong>einundzwanzig</strong>.", "It feels odd at first. English did the same in old songs: “four and twenty blackbirds”."], words: [["zwanzig", "20"], ["dreißig", "30"], ["vierzig", "40"], ["fünfundzwanzig", "25 (five and twenty)"], ["hundert", "100"]] },
+      { teach: ["German says big numbers <strong>backwards</strong>. 21 is “one and twenty”, all in one word: <strong>einundzwanzig</strong>.", "It feels odd at first. English did the same in old songs: “four and twenty blackbirds”."], words: [["zwanzig", "20"], ["dreißig", "30"], ["vierzig", "40"], ["fünfundzwanzig", "25 (five and twenty)"], ["hundert", "100"], ["tausend", "1,000"]] },
       { ask: "Which number is “zweiunddreißig”?", options: ["32", "23", "230"], why: "Zwei und dreißig: two and thirty, so 32." },
       { ask: "How do you say 45?", options: ["fünfundvierzig", "vierundfünfzig", "vierzigfünf"], why: "Five first, then forty: fünf-und-vierzig." },
       { type: "Type the number 100 in German.", answer: "hundert", why: "hundert is close to hundred." },
@@ -269,6 +280,71 @@ export const GERMAN_LESSONS = {
       { fill: "Fill the gap: “We played.”", line: "Wir haben ___.", options: ["gespielt", "spielen", "gespielen"], why: "ge + spiel + t." },
       { order: "Build the sentence: “I learned German.”", sentence: true, lines: ["Ich", "habe", "Deutsch", "gelernt"], why: "habe is second, and gelernt goes to the end." },
       { type: "“kochen” means to cook. Type the missing word: “Ich habe ___.” (I cooked.)", answer: "gekocht", why: "ge + koch + t: gekocht." },
+    ],
+  },
+
+  months: {
+    topic: "Months and weather",
+    steps: [
+      { teach: ["The months are nearly the same as in English. Use <strong>im</strong> for “in”: <strong>im Mai</strong> is in May."], words: [["Januar", "January"], ["März", "March"], ["Mai", "May"], ["Juli", "July"], ["Oktober", "October"], ["Dezember", "December"]] },
+      { ask: "Which month is “März”?", options: ["March", "May", "Mars"], why: "März is March. The ä sounds like the e in “bed”, but longer." },
+      { fill: "Fill the gap: “My birthday is in July.”", line: "Mein Geburtstag ist ___ Juli.", options: ["im", "am", "um"], why: "im for months, am for days, um for clock times." },
+      { ask: "What does “im Dezember” mean?", options: ["in December", "since December", "until December"], why: "im is short for “in dem”." },
+
+      { teach: ["Germans love to talk about the weather. Most weather sentences start with <strong>es</strong> (it)."], words: [["Es regnet.", "It's raining."], ["Die Sonne scheint.", "The sun is shining."], ["Es ist kalt.", "It's cold."], ["Es ist warm.", "It's warm."], ["Es schneit.", "It's snowing."]] },
+      { ask: "You need an umbrella. Which sentence fits?", options: ["Es regnet.", "Die Sonne scheint.", "Es ist warm."], why: "regnen means to rain, and der Regen is the rain." },
+      { type: "Type the German word for “cold”.", answer: "kalt", why: "kalt is close to cold." },
+      { order: "Build the sentence: “The sun is shining today.”", sentence: true, lines: ["Die", "Sonne", "scheint", "heute"], why: "The verb scheint is in second place. “Die Sonne” counts as one place." },
+    ],
+  },
+
+  body: {
+    topic: "Body and clothes",
+    steps: [
+      { teach: ["Three of these words look like English. To say something hurts, add <strong>-schmerzen</strong> (pains)."], words: [["der Kopf", "the head"], ["die Hand", "the hand"], ["der Arm", "the arm"], ["das Auge", "the eye"], ["der Bauch", "the belly"], ["Ich habe Kopfschmerzen.", "I have a headache."]] },
+      { ask: "What does “der Kopf” mean?", options: ["the head", "the cup", "the body"], why: "Kopf is the head. A cup is die Tasse." },
+      { ask: "“Ich habe Bauchschmerzen.” What is wrong?", options: ["My belly hurts", "My back hurts", "My head hurts"], why: "Bauch (belly) + Schmerzen (pains). The back is der Rücken." },
+      { type: "Type the German word for “hand”. (Only the word.)", answer: "Hand", why: "die Hand. The d at the end sounds like a t." },
+
+      { teach: ["<strong>tragen</strong> means to wear. Some verbs change their vowel for du and er: ich trage, du <strong>trägst</strong>, er <strong>trägt</strong>."], words: [["die Hose", "the trousers"], ["das Hemd", "the shirt"], ["die Jacke", "the jacket"], ["die Schuhe", "the shoes"], ["Er trägt eine Jacke.", "He is wearing a jacket."]] },
+      { fill: "Fill the gap: “She is wearing shoes.”", line: "Sie ___ Schuhe.", options: ["trägt", "trage", "tragen"], why: "With er and sie, the a becomes ä: trägt." },
+      { ask: "What does “die Hose” mean?", options: ["the trousers", "the hose", "the house"], why: "A false friend! And it is singular in German: die Hose ist neu." },
+      { ask: "Which verb changes its vowel in the same way?", options: ["fahren: du fährst", "wohnen: du wohnst", "lernen: du lernst"], why: "fahren (to go, to drive) also turns a into ä." },
+    ],
+  },
+
+  freetime: {
+    topic: "What you like doing",
+    steps: [
+      { teach: ["To say you like doing something, put <strong>gern</strong> after the verb. There is no extra word for “like”."], words: [["Ich koche gern.", "I like cooking."], ["Ich lese gern.", "I like reading."], ["Ich höre gern Musik.", "I like listening to music."], ["Was machst du gern?", "What do you like doing?"]] },
+      { ask: "How do you say “I like playing”?", options: ["Ich spiele gern.", "Ich gern spiele.", "Ich bin gern spielen."], why: "The verb is in second place, and gern comes after it." },
+      { order: "Build the sentence: “I like listening to music.”", sentence: true, lines: ["Ich", "höre", "gern", "Musik"], why: "Ich höre gern Musik." },
+      { ask: "A new friend asks “Was machst du gern?” What do they want to know?", options: ["Your hobbies", "Your job", "Your plans for tonight"], why: "Word for word: what do you do gladly?" },
+
+      { teach: ["Some verbs split in two. The small part flies to the <strong>end</strong> of the sentence. These are <strong>separable verbs</strong>.", "<strong>auf</strong>stehen → Ich stehe um sieben <strong>auf</strong>."], words: [["Ich stehe um sieben auf.", "I get up at seven."], ["Ich rufe dich an.", "I'll call you."], ["Ich kaufe heute ein.", "I'm going shopping today."], ["Ich sehe gern fern.", "I like watching TV."]] },
+      { fill: "Fill the gap: “I get up at eight.” (aufstehen)", line: "Ich stehe um acht ___.", options: ["auf", "an", "aus"], why: "aufstehen splits, and auf goes to the end." },
+      { order: "Build the sentence: “I'm calling Max.” (anrufen)", sentence: true, lines: ["Ich", "rufe", "Max", "an"], why: "anrufen splits: rufe is second and an is last." },
+      { ask: "Where does the small part of a separable verb go?", options: ["To the end", "To the start", "Before the verb"], why: "Always listen to the end of a German sentence. It can change the meaning!" },
+    ],
+  },
+
+  college: {
+    topic: "College and phones",
+    steps: [
+      { teach: ["Useful words for a student. Many technology words are simply English, but a mobile phone is <strong>das Handy</strong>."], words: [["die Universität / die Uni", "the university"], ["die Prüfung", "the exam"], ["das Handy", "the mobile phone"], ["der Computer", "the computer"], ["Ich studiere Informatik.", "I study computer science."]] },
+      { ask: "What is “das Handy”?", options: ["a mobile phone", "something useful", "a glove"], why: "It looks English, but English speakers don't use it like that." },
+      { ask: "How do you say “I study computer science” (at university)?", options: ["Ich studiere Informatik.", "Ich lerne Computer.", "Ich habe Informatik."], why: "studieren is for a university subject. lernen is for learning and revising." },
+      { ask: "Your friend says “Ich habe morgen eine Prüfung.” What happens tomorrow?", options: ["They have an exam", "They have a party", "They have a day off"], why: "die Prüfung is the exam. Wish them luck: Viel Glück!" },
+
+      { teach: ["Say how you feel with <strong>Ich bin …</strong>"], words: [["glücklich", "happy"], ["traurig", "sad"], ["müde", "tired"], ["nervös", "nervous"], ["verliebt", "in love"], ["Viel Glück!", "Good luck!"]] },
+      { ask: "What does “traurig” mean?", options: ["sad", "tired", "true"], why: "traurig is sad, and glücklich is happy." },
+      { fill: "Fill the gap: “I'm nervous.”", line: "Ich ___ nervös.", options: ["bin", "habe", "ist"], why: "Most feelings use sein. Hunger and thirst use haben." },
+      { type: "Type the German word for “happy”. (ue is fine for ü.)", answer: "glücklich", why: "das Glück means both luck and happiness." },
+
+      { teach: ["To tell a friend to do something, take the <strong>du</strong> form and drop <strong>-st</strong> and du. With Sie, just swap the two words.", "This is called the <strong>imperative</strong>."], words: [["Komm!", "Come! (to a friend)"], ["Kommen Sie, bitte!", "Please come! (polite)"], ["Warte!", "Wait!"], ["Hör zu!", "Listen!"]] },
+      { ask: "You tell a friend “Come!” What do you say?", options: ["Komm!", "Kommst!", "Kommen du!"], why: "du kommst, without du and -st: Komm!" },
+      { ask: "How do you politely ask a stranger to wait?", options: ["Warten Sie, bitte!", "Warte!", "Wartest du?"], why: "The polite form is the verb + Sie." },
+      { type: "“lernen” means to learn. Tell a friend: “Learn!” (Type one word.)", answer: "lern", accept: ["lerne"], why: "Lern! You can also say Lerne!" },
     ],
   },
 };

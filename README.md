@@ -1,6 +1,6 @@
 # Marigold House
 
-A cozy match-3 game that teaches coding, the basics of trading and beginner German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
+A cozy match-3 game that teaches coding, the basics of trading and German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
 
 **[Play it here](https://hasini2427.github.io/marigold-house/)**
 
@@ -18,7 +18,7 @@ A cozy match-3 game that teaches coding, the basics of trading and beginner Germ
 | ![A match-3 level](docs/level.png) | ![Choosing a style for the sofa](docs/style.png) |
 | ![A question during a level](docs/question.png) | ![The garden](docs/garden.png) |
 
-| The game on a phone | A German lesson |
+| The game on a phone | A German lesson with Lukas |
 |---|---|
 | ![The game on a phone](docs/phone.png) | ![A German lesson with words to tap and hear](docs/german.png) |
 
@@ -27,7 +27,8 @@ A cozy match-3 game that teaches coding, the basics of trading and beginner Germ
 - **40 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 40 the harder half comes round again.
 - **Five power-ups**, and big blasts when you swap two of them together.
 - **4 rooms and 31 things to repair**, each in three styles. Tap a finished object to change it for free.
-- **95 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 27 about shares, charts and risk, and 37 of beginner German. You can switch at any time.
+- **165 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 27 about shares, charts and risk, and 107 of German. You can switch at any time.
+- **Lukas, the German teacher,** takes you from your first hello (A1) through A2 and B1 to a first look at B2.
 - **German out loud.** Tap a word to hear it, in any browser that has a German voice.
 - **A notebook** that keeps every lesson you have finished.
 - **Original SVG art, and music made in the browser.** There are no image or audio files.

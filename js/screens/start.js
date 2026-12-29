@@ -2,9 +2,10 @@
 // What happens between the house and the board: the goals of the level and
 // one mini-lesson.
 
+import { teacherSays } from "../art/teacher.js";
 import { tileArt } from "../art/tiles.js";
 import { getLevel } from "../data/levels.js";
-import { nextLesson } from "../learning.js";
+import { hasTeacher, nextLesson } from "../learning.js";
 import { openPanel } from "../parts/panel.js";
 import { cardHTML } from "../parts/question.js";
 import { sounds } from "../sound.js";
@@ -43,8 +44,9 @@ export function openLevel(show) {
 
   function draw() {
     if (index < cards.length) {
+      const name = `<span class="lesson-name"><b>${lesson.subject}</b> ${lesson.topic}</span>`;
       place.innerHTML = `
-        <p class="lesson-name"><b>${lesson.subject}</b> ${lesson.topic}</p>
+        ${hasTeacher() ? teacherSays("talk", name) : `<p>${name}</p>`}
         <div class="lesson">${cardHTML(cards[index])}</div>
         <button class="big-button is-huge">Got it</button>`;
       place.querySelector(".big-button").addEventListener("click", () => {

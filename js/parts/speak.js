@@ -7,9 +7,13 @@ const speech = window.speechSynthesis;
 // Browsers load their voices slowly, so ask for them early.
 speech?.getVoices();
 
+// Lukas is a man, so a man's voice is used when the device has one.
+const MEN = /conrad|killian|florian|stefan|markus|yannick|viktor|martin|(^|[^e])male/i;
+
 function say(text) {
   const voices = speech?.getVoices() ?? [];
-  const german = voices.find((voice) => voice.lang.toLowerCase().startsWith("de"));
+  const all = voices.filter((voice) => voice.lang.toLowerCase().startsWith("de"));
+  const german = all.find((voice) => MEN.test(voice.name)) ?? all[0];
   if (!german) return false;
   const words = new SpeechSynthesisUtterance(text.replaceAll(" /", ","));
   words.voice = german;

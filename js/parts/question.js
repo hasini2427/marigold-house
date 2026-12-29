@@ -2,7 +2,8 @@
 // Draws one lesson card or one question inside a panel.
 
 import { chartSVG } from "./chart.js";
-import { shuffle } from "../learning.js";
+import { teacherSays } from "../art/teacher.js";
+import { hasTeacher, shuffle } from "../learning.js";
 import { sounds } from "../sound.js";
 import { escapeHTML } from "./panel.js";
 
@@ -39,7 +40,7 @@ export function showQuestion(place, step, done) {
     if (gap) gap.textContent = answer;
     place.insertAdjacentHTML("beforeend", `
       <div class="reply ${right ? "is-good" : "is-bad"}" role="status">
-        <strong>${right ? "That's right!" : "Not quite."}</strong>
+        ${hasTeacher() ? teacherSays(right ? "joy" : "kind") : `<strong>${right ? "That's right!" : "Not quite."}</strong>`}
         ${right ? "" : `<p>The answer is <code>${escapeHTML(answer)}</code></p>`}
         <p>${escapeHTML(step.why)}</p>
         <button class="big-button">${right ? "Get my power-up" : "Keep playing"}</button>
@@ -71,7 +72,7 @@ export function showQuestion(place, step, done) {
     const input = place.querySelector("input");
     place.querySelector("form").addEventListener("submit", (event) => {
       event.preventDefault();
-      finish(plain(input.value) === plain(step.answer), step.answer);
+      finish([step.answer, ...(step.accept ?? [])].some((answer) => plain(input.value) === plain(answer)), step.answer);
     });
     return;
   }
