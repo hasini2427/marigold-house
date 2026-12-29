@@ -1,0 +1,69 @@
+# Marigold House
+
+A cozy match-3 game that teaches coding and the basics of trading. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
+
+![The living room, half repaired](docs/house.png)
+
+## How to play
+
+1. **Learn one small thing.** Each level starts with a short lesson card.
+2. **Match tiles.** Swap two tiles to make a line of three. Reach the goal before you run out of moves.
+3. **Answer a question** when the bulb is full. A right answer gives you a rocket, a paper plane or a bomb.
+4. **Win a star and decorate.** Choose one of three styles for every sofa, wall and lamp.
+
+| | |
+|---|---|
+| ![A match-3 level](docs/level.png) | ![Choosing a style for the sofa](docs/style.png) |
+| ![A question during a level](docs/question.png) | ![The garden](docs/garden.png) |
+
+![The game on a phone](docs/phone.png)
+
+## Features
+
+- **40 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 40 the harder half comes round again.
+- **Five power-ups**, and big blasts when you swap two of them together.
+- **4 rooms and 31 things to repair**, each in three styles. Tap a finished object to change it for free.
+- **58 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, and 27 about shares, charts and risk. You can switch at any time.
+- **A notebook** that keeps every lesson you have finished.
+- **Original SVG art, and music made in the browser.** There are no image or audio files.
+- **Mouse, touch and keyboard**, phones and computers, and support for reduced motion.
+- **Saves in the browser.**
+
+The trading lessons are for learning only. They are not financial advice.
+
+## How the code works
+
+Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
+
+| File | What it does |
+|---|---|
+| `js/board.js` | All the match-3 rules, with no drawing. A move returns a list of steps: tiles cleared, tiles fallen, tiles mixed |
+| `js/screens/play.js` | Turns taps and keys into moves, and plays those steps as animations |
+| `js/screens/house.js` | The room, the to-do list and choosing a style |
+| `js/learning.js` | Cuts long lessons into mini-lessons and picks the next question |
+| `js/data/` | Levels, rooms and lessons |
+| `js/art/` | The drawings: tiles, furniture, rooms and the cat |
+| `js/sound.js` | Music and sounds, made with the Web Audio API |
+| `js/state.js` | Saving and loading |
+
+Keeping the rules apart from the drawing means they can be tested without a browser.
+
+## Run it
+
+It needs a small local server, because it uses JavaScript modules:
+
+```
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Tests
+
+With [Node.js](https://nodejs.org) installed:
+
+```
+node tests/board.test.mjs
+```
+
+This checks the rules, and a simple computer player wins every level to prove that it is possible. `node tests/balance.mjs` uses the same player to work out how many moves each level should give.
