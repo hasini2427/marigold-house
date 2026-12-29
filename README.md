@@ -2,6 +2,8 @@
 
 A cozy match-3 game that teaches coding and the basics of trading. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
 
+**[Play it here](https://hasini2427.github.io/marigold-house/)**
+
 ![The living room, half repaired](docs/house.png)
 
 ## How to play
