@@ -8,7 +8,7 @@ import { COLOURS } from "./colours.js";
 import { tree } from "./furniture.js";
 import { at, block, disc, face, mix, onLeft, onRight, shades } from "./iso.js";
 
-export const WORLD = { x: -1050, y: -300, width: 2100, height: 1240 };   // the whole picture
+export const WORLD = { x: -1250, y: -850, width: 3200, height: 2250 };   // the whole picture
 const WALL = 2.9;                                                          // how high the walls are
 
 const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join("");
@@ -53,15 +53,25 @@ function walls({ x, y, w, d }, p, pattern, old) {
 
 const bush = (x, y, size = 1, flower = "") => { const [a, b] = at(x, y); return `<g transform="translate(${a} ${b}) scale(${size})"><ellipse cx="2" cy="3" rx="36" ry="13" fill="#2f5416" opacity=".25"/><circle cx="-18" cy="-12" r="18" fill="#4c9a37"/><circle cx="17" cy="-12" r="19" fill="#438c30"/><circle cx="0" cy="-22" r="21" fill="#62b546"/><circle cx="-8" cy="-28" r="9" fill="#86cc58"/>${flower ? [[-20, -16], [2, -10], [18, -20], [-4, -34]].map(([c, d]) => `<circle cx="${c}" cy="${d}" r="5" fill="${flower}"/><circle cx="${c}" cy="${d}" r="2" fill="#fff2a8"/>`).join("") : ""}</g>`; };
 const GREEN = { a: "#5fae45", b: "#3f8a32", c: "#8ad062", m: "#fff" };
-const FOREST = [[-4, -4], [0, -5], [5, -6], [10, -6], [15, -5.5], [20, -5], [-6, 0], [-6.5, 5], [-6, 10], [-6.5, 15], [25, 0], [26, 6], [26, 13], [27, 20], [-7, 20], [-3, 27], [4, 28.5], [25, 25], [18, 29], [29, 10], [-9, 13], [-9, 6], [9, -9], [2, -9], [16, -9], [23, -6], [28, 2], [-9, 19], [27, 24], [-8, 25]];
+// Trees all around the house, each a little off its place in the row.
+const FOREST = [];
+for (let row = 0; row < 24; row += 1) for (let column = 0; column < 20; column += 1) {
+  // From a place on the screen back to a place on the grid.
+  const sx = WORLD.x + column * 168 + (row % 2) * 84 + ((column * 37 + row * 53) % 60) - 30;
+  const sy = WORLD.y + row * 104 + ((column * 29 + row * 17) % 40);
+  const [x, y] = [(sx / 32 + sy / 16) / 2, (sy / 16 - sx / 32) / 2];
+  if (x < -4 || y < -13 || x > 35 || y > 27) FOREST.push([x, y]);
+}
 
 function ground(old) {
   const grass = old ? ["#a3ad62", "#959f55", "#b5bc78"] : ["#7cc653", "#6ab744", "#92d568"];
   return `<rect x="${WORLD.x}" y="${WORLD.y}" width="${WORLD.width}" height="${WORLD.height}" fill="${grass[0]}"/>
-    ${repeat(26, (i) => disc(((i * 7.3) % 36) - 9, ((i * 11.9) % 38) - 9, 0, 1.6 + (i % 3) * 0.9, grass[1 + (i % 2)], 'opacity=".45"'))}
-    ${repeat(60, (i) => { const [x, y] = at(((i * 5.7) % 34) - 8, ((i * 9.1) % 36) - 8); return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l-4-9m4 9v-11m0 11l5-8" stroke="${grass[1]}" stroke-width="2.5" stroke-linecap="round"/>`; })}`;
+    ${repeat(40, (i) => disc(((i * 7.3) % 50) - 10, ((i * 11.9) % 48) - 16, 0, 1.6 + (i % 3) * 0.9, grass[1 + (i % 2)], 'opacity=".45"'))}
+    ${repeat(70, (i) => { const [x, y] = at(((i * 5.7) % 46) - 8, ((i * 9.1) % 44) - 14); return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l-4-9m4 9v-11m0 11l5-8" stroke="${grass[1]}" stroke-width="2.5" stroke-linecap="round"/>`; })}`;
 }
-const trees = (list) => [...list].sort((a, b) => a[0] + a[1] - b[0] - b[1]).map(([x, y], i) => { const [a, b] = at(x, y); return `<g transform="translate(${a} ${b}) scale(${1 + (i % 3) * 0.14})">${tree(GREEN, false)}</g>`; }).join("");
+// One tree is drawn once, and <use> repeats it.
+const TREE = `<defs><g id="green-tree">${tree(GREEN, false)}</g></defs>`;
+const trees = (list) => [...list].sort((a, b) => a[0] + a[1] - b[0] - b[1]).map(([x, y], i) => { const [a, b] = at(x, y); return `<use href="#green-tree" transform="translate(${a.toFixed(0)} ${b.toFixed(0)}) scale(${1 + (i % 3) * 0.14})"/>`; }).join("");
 
 // ---- everything together ----
 
@@ -73,14 +83,14 @@ function pin(roomId, text) {
 
 // "high" is how far above the floor it hangs.
 const cobweb = (high = 1) => `<g stroke="#f4efe4" stroke-width="1.6" fill="none" opacity=".85" transform="translate(0 ${-high * 34})"><path d="M-20-17L20 17M20-17L-20 17M0-23V23M-24 0H24M-13-12Q0-6 13-12 7 0 13 12 0 6-13 12-7 0-13-12"/></g>`;
-const FLAT = ["windows", "window", "pictures", "path", "rug"];
+const FLAT = ["window", "pictures", "towels", "board", "path", "deck", "pool", "float", "rug", "mat"];
 const depth = (task) => (FLAT.includes(task.id) ? FLAT.indexOf(task.id) - 90 : ["pendants", "lights"].includes(task.id) ? 900 : task.x + task.y);
 
 function furniture(roomId, choices) {
   return ROOMS[roomId].tasks.filter((task) => typeof task.draw === "function").sort((a, b) => depth(a) - depth(b)).map((task) => {
     const colour = task.styles[choices[task.id]]?.[1];
     const [x, y] = at(task.x, task.y);
-    return `<g class="item ${colour ? "" : "is-old"}" data-room="${roomId}" data-task="${task.id}" transform="translate(${x} ${y})"><g class="item-art">${task.draw(COLOURS[colour ?? "old"])}${colour || ["path", "fence", "rug", "lights"].includes(task.id) ? "" : cobweb(task.z)}</g></g>`;
+    return `<g class="item ${colour ? "" : "is-old"}" data-room="${roomId}" data-task="${task.id}" transform="translate(${x} ${y})"><g class="item-art">${task.draw(COLOURS[colour ?? "old"])}${colour || ["path", "fence", "rug", "lights", "deck", "mat", "float"].includes(task.id) ? "" : cobweb(task.z)}</g></g>`;
   }).join("");
 }
 
@@ -95,16 +105,19 @@ function indoors(roomId, choices) {
 
 // "view" is the part of the picture to show: "x y width height". "pins" are the
 // names above the rooms: { living: "Living Room" }.
-export function houseSVG(rooms, view = `${WORLD.x} ${WORLD.y} ${WORLD.width} ${WORLD.height}`, pins = {}) {
+export function houseSVG(rooms, view = `${WORLD.x} ${WORLD.y} ${WORLD.width} ${WORLD.height}`, { pins = {}, only = Object.keys(ROOMS) } = {}) {
   const choices = (roomId) => rooms[roomId] ?? {};
   const base = shades("#c9a77c");
-  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Marigold House and its garden">
-    ${ground(!("path" in choices("garden")))}${trees(FOREST.filter(([x, y]) => x + y < 18))}${bush(-1.6, 9, 1, "#ffdc55")}${bush(-1.7, 13)}
-    ${block(-0.4, -0.4, -0.3, 19.7, 8.6, 0.3, base)}${block(-0.4, 7.8, -0.3, 11.6, 9.5, 0.3, base)}
-    ${indoors("kitchen", choices("kitchen"))}${indoors("bedroom", choices("bedroom"))}${indoors("living", choices("living"))}
-    ${bush(20.6, 5.5, 0.9, "#ee8098")}${bush(20.8, 8.4)}
-    ${furniture("garden", choices("garden"))}
-    ${bush(0, 18.8, 0.9, "#ffffff")}${bush(20.8, 18.5, 1, "#ff9d3b")}${trees(FOREST.filter(([x, y]) => x + y >= 18))}
+  const draw = (roomId) => (ROOMS[roomId].tasks[0].id === "floor" ? indoors : furniture)(roomId, choices(roomId));
+  // Only the rooms in "only" are drawn, for pictures that show a small part.
+  const inside = (list) => list.filter((roomId) => only.includes(roomId)).map(draw).join("");
+  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Marigold House and its garden">${TREE}
+    ${ground(!("path" in choices("garden")))}${trees(FOREST.filter(([x, y]) => x + y < 20))}${bush(-1.6, 9, 1, "#ffdc55")}${bush(-1.7, 13)}${bush(-1.6, -6, 0.9, "#ee8098")}${bush(-1.7, 3)}
+    ${block(-0.4, -9.4, -0.3, 29.8, 17.6, 0.3, base)}${block(-0.4, 7.8, -0.3, 11.6, 9.5, 0.3, base)}
+    ${inside(["library", "bathroom", "music", "kitchen", "bedroom", "study", "living"])}
+    ${bush(30.8, -6, 0.9, "#ee8098")}${bush(30.8, 2)}
+    ${inside(["garden", "pool"])}
+    ${bush(0, 18.8, 0.9, "#ffffff")}${bush(20, 19.6, 1, "#ff9d3b")}${bush(28, 19.4, 1, "#ee8098")}${trees(FOREST.filter(([x, y]) => x + y >= 20))}
     <g class="pins">${Object.entries(pins).map(([id, text]) => pin(id, text)).join("")}</g>
   </svg>`;
 }
@@ -113,9 +126,10 @@ export function houseSVG(rooms, view = `${WORLD.x} ${WORLD.y} ${WORLD.width} ${W
 export const middleOf = ({ area }) => at(area.x + area.w / 2, area.y + area.d / 2, 0.8);
 export const placeOf = (room, task) => (task.x === undefined ? middleOf(room) : at(task.x, task.y, task.z ?? 0.8));
 
-// A close look at one room, for behind the board and the title.
-export function roomView(roomId, zoom = 1) {
+// A close look at one room and the rooms next to it, for behind the board.
+export function roomPicture(rooms, roomId) {
+  const { area } = ROOMS[roomId];
   const [x, y] = middleOf(ROOMS[roomId]);
-  const [width, height] = [760 / zoom, 480 / zoom];
-  return `${x - width / 2} ${y - height / 2} ${width} ${height}`;
+  const only = Object.keys(ROOMS).filter((id) => Math.abs(ROOMS[id].area.x - area.x) < 13 && Math.abs(ROOMS[id].area.y - area.y) < 13);
+  return houseSVG(rooms, `${x - 380} ${y - 240} 760 480`, { only });
 }

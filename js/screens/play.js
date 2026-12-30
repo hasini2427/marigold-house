@@ -3,7 +3,7 @@
 // keys into moves, and plays the steps that come back as animations.
 
 import { catSVG } from "../art/cat.js";
-import { houseSVG, roomView } from "../art/scene.js";
+import { roomPicture } from "../art/scene.js";
 import { powerArt, tileArt } from "../art/tiles.js";
 import { Board } from "../board.js";
 import { getLevel, TILES } from "../data/levels.js";
@@ -43,7 +43,7 @@ export function playScreen(app, show) {
   let hintTimer;
 
   app.innerHTML = `
-    <div class="play-back">${houseSVG(state.rooms, roomView(roomId))}</div>
+    <div class="play-back">${roomPicture(state.rooms, roomId)}</div>
     <aside class="play-side">
       <div class="moves"><small>Moves</small><b>${moves}</b></div>
       <ul class="goals" aria-label="Goals">${Object.entries(goals).map(([key, count]) => `<li data-goal="${key}">${goalArt(key)}<b>${count}</b></li>`).join("")}</ul>

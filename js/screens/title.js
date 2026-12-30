@@ -10,7 +10,7 @@ export function titleScreen(app, show) {
   // The picture shows the finished house, as a promise.
   const finished = Object.fromEntries(Object.entries(ROOMS).map(([id, room]) => [id, Object.fromEntries(room.tasks.map((task, i) => [task.id, i % 3]))]));
   app.innerHTML = `
-    <div class="title-back">${houseSVG(finished, "-600 -130 1264 800")}</div>
+    <div class="title-back">${houseSVG(finished, "-590 -270 1840 1090")}</div>
     <main class="title-card">
       <h1><span>Marigold</span> <span>House</span></h1>
       <p>Match, decorate, learn, and get ready for interviews.</p>

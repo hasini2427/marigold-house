@@ -16,7 +16,7 @@ A cozy match-3 game that teaches coding, interview questions, the basics of trad
 
 | | |
 |---|---|
-| ![A match-3 level](docs/level.png) | ![Choosing a style for the sofa](docs/style.png) |
+| ![A match-3 level](docs/level.png) | ![Choosing a style for the parasol](docs/style.png) |
 | ![A question during a level](docs/question.png) | ![A mock interview with Kai](docs/interview.png) |
 
 | The game on a phone | A German lesson with Lukas |
@@ -25,16 +25,16 @@ A cozy match-3 game that teaches coding, interview questions, the basics of trad
 
 ## Features
 
-- **40 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 40 the harder half comes round again.
+- **120 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 120 the harder half comes round again.
 - **Five power-ups**, and big blasts when you swap two of them together.
-- **A whole house seen from above**, with a camera that moves to the room you are working on.
-- **4 rooms and 31 things to repair**, each in three styles. Tap a finished object to change it for free.
+- **A whole house seen from above**, with a camera that moves to the room you are working on. Drag the picture to look around.
+- **9 rooms and 70 things to repair**, from the living room to the library, the music room and the pool, each in three styles. Tap a finished object to change it for free.
 - **217 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 52 of interview theory, 27 about shares, charts and risk, and 107 of German. You can switch at any time.
 - **Mock interviews with Kai.** Choose a big IT company, a product company, web development or HR. He asks six quick questions and two that you answer in your own words, then says what to practise.
 - **Lukas, the German teacher,** takes you from your first hello (A1) through A2 and B1 to a first look at B2.
 - **German out loud.** Tap a word to hear it, in any browser that has a German voice.
 - **A notebook** that keeps every lesson you have finished.
-- **Original SVG art, and music made in the browser.** There are no image or audio files.
+- **Original SVG art, and music made in the browser.** There are no image or audio files. The tune is a soft piano version of Pachelbel's Canon, played note by note from a list of numbers.
 - **Mouse, touch and keyboard**, phones and computers, and support for reduced motion.
 - **Saves in the browser.**
 
@@ -54,7 +54,7 @@ Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
 | `js/screens/interview.js` | The mock interview and its score |
 | `js/learning.js` | Cuts long lessons into mini-lessons and picks the next question |
 | `js/art/iso.js` | Turns a place on the grid of the house into a point on the screen, and draws blocks in 3D |
-| `js/parts/camera.js` | Shows the whole house or moves to one room |
+| `js/parts/camera.js` | Shows the whole house, moves to one room, or follows your finger |
 | `js/parts/speak.js` | Reads German words and Kai's questions out loud with the Web Speech API |
 | `js/data/` | Levels, rooms and lessons |
 | `js/art/` | The drawings: tiles, furniture, the house, the cat and the teachers |

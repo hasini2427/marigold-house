@@ -5,13 +5,13 @@
 
 import { at, block, disc, drum, face, mix, onFloor, onLeft, onRight, shades } from "./iso.js";
 
-const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join("");
-const rect = (x, y, w, h, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
-const shadow = (x, y, w, d) => face([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], "#3a2010", 'opacity=".2" transform="translate(0 5)"');
+export const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join("");
+export const rect = (x, y, w, h, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${more}/>`;
+export const shadow = (x, y, w, d) => face([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], "#3a2010", 'opacity=".2" transform="translate(0 5)"');
 // Fire, light and water: hidden while the object is still old (see house.css).
-const alive = (shapes) => `<g class="alive">${shapes}</g>`;
-const glow = (x, y, z, r) => { const [cx, cy] = at(x, y, z); return alive(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffe9a3" opacity=".32"/>`); };
-const CREAM = shades("#fdf0d8");
+export const alive = (shapes) => `<g class="alive">${shapes}</g>`;
+export const glow = (x, y, z, r) => { const [cx, cy] = at(x, y, z); return alive(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffe9a3" opacity=".32"/>`); };
+export const CREAM = shades("#fdf0d8");
 
 // ---- on the walls ----
 
@@ -149,8 +149,8 @@ const post = (x, y, p) => block(x - 0.09, y - 0.09, 0, 0.18, 0.18, 0.95, { top: 
 export const fence = (p) => {
   const rail = (x, y, w, d) => [0.3, 0.65].map((z) => block(x, y, z, w, d, 0.1, { top: p.c, left: p.a, right: p.b })).join("");
   // Two sides of the garden, with a gate in the longer one.
-  return `${rail(9.3, -13, 0.06, 23.2)}${repeat(30, (i) => post(9.3, -13 + i * 0.8, p))}
-  ${rail(-17.7, 10.1, 14.6, 0.06)}${repeat(19, (i) => post(-17.6 + i * 0.8, 10.15, p))}${rail(-1.1, 10.1, 10.4, 0.06)}${repeat(13, (i) => post(-1 + i * 0.86, 10.15, p))}
+  return `${rail(17.6, -22, 0.06, 32.2)}${repeat(41, (i) => post(17.6, -22 + i * 0.8, p))}
+  ${rail(-17.7, 10.1, 14.6, 0.06)}${repeat(19, (i) => post(-17.6 + i * 0.8, 10.15, p))}${rail(-1.1, 10.1, 18.7, 0.06)}${repeat(22, (i) => post(-1 + i * 0.88, 10.15, p))}
   ${block(-3.2, 10, 0, 0.25, 0.25, 1.9, shades(p.b))}${block(-1.25, 10, 0, 0.25, 0.25, 1.9, shades(p.b))}${block(-3.4, 10, 1.9, 2.6, 0.25, 0.2, shades(p.a))}
   ${[-3.1, -2.6, -2.1, -1.6, -1.1].map((x, i) => { const [cx, cy] = at(x, 10.1, 2.15); return `<circle cx="${cx}" cy="${cy}" r="11" fill="#5da63a"/><circle cx="${cx}" cy="${cy - 3}" r="6" fill="${i % 2 ? "#ff9d3b" : "#ee8098"}"/>`; }).join("")}`;
 };

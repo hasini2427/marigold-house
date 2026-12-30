@@ -8,7 +8,7 @@ import { houseSVG } from "../art/scene.js";
 import { tileArt } from "../art/tiles.js";
 import { ROOM_ORDER, ROOMS } from "../data/rooms.js";
 import { COURSES, LESSONS } from "../learning.js";
-import { moveCamera, viewOf } from "../parts/camera.js";
+import { dragCamera, farView, moveCamera, nearView } from "../parts/camera.js";
 import { openPanel } from "../parts/panel.js";
 import { cardHTML } from "../parts/question.js";
 import { sounds, toggleMusic, toggleSound } from "../sound.js";
@@ -23,7 +23,7 @@ const currentRoom = () => ROOM_ORDER.find((roomId) => !isFinished(roomId)) ?? RO
 export function houseScreen(app, show, { roomId = currentRoom(), says, near = false } = {}) {
   const room = ROOMS[roomId];
   const index = ROOM_ORDER.indexOf(roomId);
-  let looking = near ? viewOf(room) : viewOf();      // what the camera shows now
+  let looking = near ? nearView(room) : farView(room);      // what the camera shows now
 
   app.innerHTML = `
     <div class="scene-box"></div>
@@ -53,11 +53,11 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
   const next = () => room.tasks.filter((task) => !(task.id in placed(roomId)));
   const affordable = () => next().filter((task) => task.stars <= state.stars);
 
-  // The name of each room and how far it is. Closed rooms show a dash.
-  const pins = Object.fromEntries(ROOM_ORDER.map((id, i) => [id, isRoomOpen(i) ? `${ROOMS[id].name} ${Object.keys(placed(id)).length}/${ROOMS[id].tasks.length}` : "Locked"]));
+  // The name of each room and how far it is. Closed rooms say "Locked".
+  const pins = () => Object.fromEntries(ROOM_ORDER.map((id, i) => [id, isRoomOpen(i) ? `${ROOMS[id].name} ${Object.keys(placed(id)).length}/${ROOMS[id].tasks.length}` : "Locked"]));
 
   function drawScene(choices = placed(roomId)) {
-    sceneBox.innerHTML = houseSVG({ ...state.rooms, [roomId]: choices }, undefined, pins);
+    sceneBox.innerHTML = houseSVG({ ...state.rooms, [roomId]: choices }, undefined, { pins: pins() });
     moveCamera(sceneBox.firstElementChild, looking, { smooth: false, shift: shift() });
   }
 
@@ -66,7 +66,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
 
   function lookAt(view, smooth = true) {
     looking = view;
-    app.classList.toggle("is-near", view.width < 1000);
+    app.classList.toggle("is-near", Boolean(view.near));
     moveCamera(sceneBox.firstElementChild, view, { smooth, shift: shift() });
   }
 
@@ -141,7 +141,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
       state.rooms[roomId] = { ...placed(roomId), [task.id]: choice };
       save();
       drawScene();
-      lookAt(viewOf(room));
+      lookAt(nearView(room));
       sounds.place();
       pop(task.id);
       sparkle(task.id);
@@ -154,7 +154,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
         setTimeout(roomFinished, 1500);
       }
     });
-    lookAt(viewOf(room, task));
+    lookAt(nearView(room, task));
     preview(choice);
     picker.querySelector(".style").focus({ preventScroll: true });
   }
@@ -259,7 +259,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
 
   app.querySelector("#play").addEventListener("click", () => openLevel(show));
   app.querySelector("#interview").addEventListener("click", () => show("interview"));
-  app.querySelector("#zoom").addEventListener("click", () => lookAt(looking.width < 1000 ? viewOf() : viewOf(room)));
+  app.querySelector("#zoom").addEventListener("click", () => lookAt(looking.near ? farView(room) : nearView(room)));
   app.querySelector("#tasks").addEventListener("click", openTasks);
   app.querySelector("#stars").addEventListener("click", openTasks);
   app.querySelector("#course").addEventListener("click", openCourses);
@@ -268,6 +268,8 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
   app.querySelector("#before").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index - 1], near: true }));
   app.querySelector("#after").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index + 1], near: true }));
 
+  dragCamera(sceneBox, (view) => lookAt({ ...view, near: looking.near }, false));
+
   // Tap a room to go there. Tap a finished object in this room to change its style for free.
   sceneBox.addEventListener("click", (event) => {
     if (app.classList.contains("is-choosing")) return;
@@ -275,7 +277,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
     const goal = event.target.closest("[data-pin]")?.dataset.pin ?? tapped;
     if (!goal || !isRoomOpen(ROOM_ORDER.indexOf(goal))) return;
     if (goal !== roomId) show("house", { roomId: goal, near: true });
-    else if (looking.width > 1000) lookAt(viewOf(room));
+    else if (!looking.near) lookAt(nearView(room));
     else if (id in placed(roomId)) chooseStyle(room.tasks.find((task) => task.id === id));
   });
   const onResize = () => lookAt(looking, false);

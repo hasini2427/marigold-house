@@ -16,7 +16,7 @@ export function startSound() {
     context = new AudioContext();
     output = context.createGain();
     output.connect(context.destination);
-    musicOut = softEcho();
+    musicOut = softPiano();
   }
   context.resume();
   output.gain.value = state.sound ? 0.5 : 0;
@@ -72,52 +72,67 @@ export const sounds = {
   win: () => melody([0, 4, 7, 12, 7, 12, 16, 19], 0.11, { length: 0.35, type: "triangle", volume: 0.25 }),
 };
 
-// ---- the music: slow, soft chords with a few quiet notes on top ----
+// ---- the music: a soft piano version of Pachelbel's Canon (about 1680) ----
 
-// Takes the sharp edge off the sound and adds a gentle echo.
-function softEcho() {
+// The same eight chords go round and round: D A Bm F#m G D G A.
+// The numbers are steps above middle C, so 2 is D.
+const CHORDS = [[-10, 2, 6, 9], [-15, 1, 4, 9], [-13, 2, 6, 11], [-18, 1, 6, 9], [-17, 2, 7, 11], [-22, 2, 6, 9], [-17, 2, 7, 11], [-15, 1, 4, 9]];
+
+// Each round has its own melody: the notes over each of the eight chords.
+const ROUNDS = [
+  [[18], [16], [14], [13], [11], [9], [11], [13]],
+  [[18, 14], [16, 13], [14, 11], [13, 9], [11, 7], [9, 6], [11, 7], [13, 9]],
+  [[14, 18], [21, 19], [18, 14], [18, 16], [14, 11], [14, 21], [19, 23], [21, 16]],
+  [[18, 21, 18, 14], [16, 13, 16, 21], [14, 18, 14, 11], [13, 9, 13, 18], [11, 14, 19, 14], [18, 14, 9, 14], [11, 14, 16, 19], [16, 13, 16, 13]],
+  [[26, 25], [25, 21], [23, 21], [21, 18], [19, 18], [18, 14], [19, 21], [21, 25]],
+  [[18], [16], [14], [13], [11], [9], [11, 14], [13]],
+];
+const CHORD_TIME = 2.2;      // seconds for one chord
+
+// Takes the sharp edge off the notes.
+function softPiano() {
   const input = context.createGain();
   const soft = context.createBiquadFilter();
-  const echo = context.createDelay();
-  const again = context.createGain();
   soft.type = "lowpass";
-  soft.frequency.value = 900;
-  echo.delayTime.value = 0.55;
-  again.gain.value = 0.35;
+  soft.frequency.value = 2200;
   input.connect(soft).connect(output);
-  soft.connect(echo).connect(again).connect(output);
-  again.connect(echo);
   return input;
 }
 
-// One long note that fades in and out slowly.
-function softNote(step, at, length, volume, fadeIn) {
-  const start = context.currentTime + at;
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  oscillator.frequency.value = note(step);
-  gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(volume, start + fadeIn);
-  gain.gain.linearRampToValueAtTime(0, start + length);
-  oscillator.connect(gain).connect(musicOut);
-  oscillator.start(start);
-  oscillator.stop(start + length);
+// A piano note is a few pure tones together. The high ones fade first.
+function pianoNote(step, start, volume, length) {
+  [[1, 1], [2, 0.32], [3, 0.1], [4, 0.04]].forEach(([times, share]) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const end = start + length / Math.sqrt(times);
+    oscillator.frequency.value = note(step) * times;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume * share, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    oscillator.connect(gain).connect(musicOut);
+    oscillator.start(start);
+    oscillator.stop(end);
+  });
 }
 
 function playMusic() {
-  const chords = [[-7, 0, 4, 9], [-12, -1, 4, 7], [-10, 0, 5, 9], [-5, -1, 2, 9], [-7, -3, 4, 7], [-3, 0, 4, 7]];
-  const melody = [7, 9, 12, 14, 16];      // these notes fit with every chord
-  const SECONDS = 7;
-  let turn = 0;
-  function playChord() {
-    if (document.hidden || !state.sound || !state.music) return;
-    chords[turn % chords.length].forEach((step) => softNote(step, 0, SECONDS + 2, 0.05, 2.5));
-    // Up to three single notes, never in the same places, and sometimes none.
-    for (let at = 1; at < SECONDS && turn % 4 !== 3; at += 2) {
-      if (Math.random() < 0.6) softNote(melody[Math.floor(Math.random() * melody.length)], at + Math.random() * 0.4, 2.6, 0.045, 0.06);
+  let count = 0;
+  let next = context.currentTime + 0.3;
+  // Look often, and write down the next chord just before it is needed.
+  timer = setInterval(() => {
+    if (document.hidden || !state.sound || !state.music) {
+      next = Math.max(next, context.currentTime + 0.3);
+      return;
     }
-    turn += 1;
-  }
-  playChord();
-  timer = setInterval(playChord, SECONDS * 1000);
+    if (next > context.currentTime + 0.5) return;
+    next = Math.max(next, context.currentTime + 0.05);
+    const place = count % CHORDS.length;
+    const melody = ROUNDS[Math.floor(count / CHORDS.length) % ROUNDS.length][place];
+    const [bass, ...hand] = CHORDS[place];
+    pianoNote(bass, next, 0.13, 3.2);
+    hand.forEach((step, i) => pianoNote(step, next + ((i + 1) * CHORD_TIME) / 4, 0.05, 2));
+    melody.forEach((step, i) => pianoNote(step, next + (i * CHORD_TIME) / melody.length, 0.15, 2.6));
+    next += CHORD_TIME;
+    count += 1;
+  }, 100);
 }
