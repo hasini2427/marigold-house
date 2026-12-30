@@ -22,10 +22,10 @@ import { TRADING_LESSONS } from "./data/lessons-trading.js";
 import { state } from "./state.js";
 
 export const COURSES = {
-  code: { name: "Coding", detail: "With Kai: Python, JavaScript, HTML and CSS", teacher: "kai", books: { Python: PYTHON_LESSONS, JavaScript: JAVASCRIPT_LESSONS, "HTML and CSS": HTML_LESSONS } },
-  interview: { name: "Interviews", detail: "With Kai: the theory questions companies ask, and how to talk about yourself", teacher: "kai", books: { OOP: INTERVIEW.OOP, "Data structures": INTERVIEW.STRUCTURES, Databases: INTERVIEW.DATABASES, Languages: INTERVIEW.LANGUAGES, "Operating systems": INTERVIEW.SYSTEMS, Networks: INTERVIEW.NETWORKS, HR: INTERVIEW.HR } },
+  code: { name: "Coding", detail: "With Kai: Python, JavaScript, HTML and CSS", teacher: "english", books: { Python: PYTHON_LESSONS, JavaScript: JAVASCRIPT_LESSONS, "HTML and CSS": HTML_LESSONS } },
+  interview: { name: "Interviews", detail: "With Kai: the theory questions companies ask, and how to talk about yourself", teacher: "english", books: { OOP: INTERVIEW.OOP, "Data structures": INTERVIEW.STRUCTURES, Databases: INTERVIEW.DATABASES, Languages: INTERVIEW.LANGUAGES, "Operating systems": INTERVIEW.SYSTEMS, Networks: INTERVIEW.NETWORKS, HR: INTERVIEW.HR } },
   trading: { name: "Trading", detail: "Shares, charts and risk. For learning only, not financial advice", books: { Trading: TRADING_LESSONS } },
-  german: { name: "German", detail: "With Lukas, from your first hallo to longer conversations", teacher: "lukas", books: { "German A1": GERMAN_A1, "German A2": GERMAN_A2, "German B1": GERMAN_B1, "German B2": GERMAN_B2 } },
+  german: { name: "German", detail: "With Kai, from your first hallo to longer conversations", teacher: "german", books: { "German A1": GERMAN_A1, "German A2": GERMAN_A2, "German B1": GERMAN_B1, "German B2": GERMAN_B2 } },
 };
 
 function cut(subject, lesson) {
@@ -44,7 +44,7 @@ export const LESSONS = Object.fromEntries(Object.entries(COURSES).map(([id, { bo
   Object.entries(books).flatMap(([subject, lessons]) => Object.values(lessons).flatMap((lesson) => cut(subject, lesson))),
 ]));
 
-export const teacherName = () => COURSES[state.course].teacher;
+export const teacherLanguage = () => COURSES[state.course].teacher;
 
 export const nextLesson = () => LESSONS[state.course][state.learned[state.course]];
 

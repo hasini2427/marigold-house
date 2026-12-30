@@ -67,7 +67,7 @@ export function interviewScreen(app, show) {
     say(index === 0 ? "Let's start with a few quick ones." : "Next question.");
     showQuestion(place, step, (right) => next(right ? 1 : 0), {
       button: "Next",
-      onAnswer: (right) => say(teacherLine(right ? "joy" : "kind", "kai"), right ? "joy" : "kind"),
+      onAnswer: (right) => say(teacherLine(right ? "joy" : "kind", "english"), right ? "joy" : "kind"),
     });
   }
 
@@ -78,7 +78,7 @@ export function interviewScreen(app, show) {
     place.innerHTML = `
       <label for="own">Say it out loud, or write it here. Nobody else sees it.</label>
       <textarea id="own" rows="5"></textarea>
-      <button class="big-button is-huge" id="ready">I've answered</button>`;
+      <div class="foot"><button class="big-button is-huge" id="ready">I've answered</button></div>`;
     place.querySelector("#ready").addEventListener("click", () => {
       const written = place.querySelector("#own").value.trim();
       sounds.tap();
@@ -87,7 +87,7 @@ export function interviewScreen(app, show) {
         ${written ? `<blockquote>${escapeHTML(written)}</blockquote>` : ""}
         <div class="points">${own.points.map((point) => `<label><input type="checkbox"> <span>${escapeHTML(point)}</span></label>`).join("")}</div>
         <details><summary>One way to say it</summary><p>${escapeHTML(own.example)}</p></details>
-        <button class="big-button is-huge" id="next">Next</button>`;
+        <div class="foot"><button class="big-button is-huge" id="next">Next</button></div>`;
       app.querySelector(".talk").scrollTop = 0;
       place.querySelector("#next").addEventListener("click", () => {
         sounds.tap();

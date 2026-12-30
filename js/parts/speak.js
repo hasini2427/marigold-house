@@ -9,7 +9,7 @@ const speech = window.speechSynthesis;
 // Browsers load their voices slowly, so ask for them early.
 speech?.getVoices();
 
-// Lukas is a man, so a man's voice is used when the device has one.
+// Kai is a man, so a man's voice is used when the device has one.
 const MEN = /conrad|killian|florian|stefan|markus|yannick|viktor|martin|(^|[^e])male/i;
 
 function say(text) {

@@ -2,7 +2,7 @@
 // Draws one lesson card or one question inside a panel.
 
 import { chartSVG } from "./chart.js";
-import { shuffle, teacherName } from "../learning.js";
+import { shuffle, teacherLanguage } from "../learning.js";
 import { sounds } from "../sound.js";
 import { escapeHTML } from "./panel.js";
 import { teacherSays } from "./teacher.js";
@@ -42,7 +42,7 @@ export function showQuestion(place, step, done, { button, onAnswer } = {}) {
     if (gap) gap.textContent = answer;
     place.insertAdjacentHTML("beforeend", `
       <div class="reply ${right ? "is-good" : "is-bad"}" role="status">
-        ${teacherName() && !onAnswer ? teacherSays(right ? "joy" : "kind") : `<strong>${right ? "That's right!" : "Not quite."}</strong>`}
+        ${teacherLanguage() && !onAnswer ? teacherSays(right ? "joy" : "kind") : `<strong>${right ? "That's right!" : "Not quite."}</strong>`}
         ${right ? "" : `<p>The answer is ${isCode ? `<code>${escapeHTML(answer)}</code>` : `<b>${escapeHTML(answer)}</b>`}</p>`}
         <p>${escapeHTML(step.why)}</p>
         <button class="big-button">${button ?? (right ? "Get my power-up" : "Keep playing")}</button>

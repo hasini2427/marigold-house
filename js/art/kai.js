@@ -17,7 +17,7 @@ const MOUTHS = {
 };
 const BROWS = { talk: "M80 111q14-6 30 1M160 111q-14-6-30 1", joy: "M80 107q14-7 30 0M160 107q-14-7-30 0", kind: "M81 112q13-8 29-5M159 112q-13-8-29-5" };
 
-export const kaiSVG = (mood = "talk") => `<svg class="teacher" viewBox="20 16 200 254" role="img" aria-label="Kai, your interview coach">
+export const kaiSVG = (mood = "talk") => `<svg class="teacher" viewBox="20 16 200 254" role="img" aria-label="Kai, your teacher">
   <path d="M74 130q-4 40-20 62 14 2 23-7-1 12-9 20 20-3 30-22h44q10 19 30 22-8-8-9-20 9 9 23 7-16-22-20-62z" fill="#17141c"/>
   <path d="M8 274q0-50 36-60l50-20h52l50 20q36 10 36 60z" fill="#aeb9c2"/><path d="M164 202l32 12q36 10 36 60h-54q6-44-14-72z" fill="#8f9ca8"/>
   <path d="M92 160h56v46l-28 38-28-38z" fill="#e3bfb0"/><path d="M92 172q28 32 56 6v20q-28 16-56-2z" fill="#a97a70" opacity=".65"/><path d="M106 208l14 22 13-24" fill="none" stroke="#b98d80" stroke-width="2"/>

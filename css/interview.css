@@ -23,8 +23,6 @@
 .answer details { padding: .3rem 1rem; text-align: left; background: #e2f2fd; border-radius: 14px; }
 .answer summary { padding: .5rem 0; font-weight: 800; cursor: pointer; }
 .answer details p { padding-bottom: .6rem; }
-/* These stay in sight while a long card is scrolled. */
-#ready, #next { position: sticky; bottom: 0; }
 .score { font-size: 1.2rem; }
 .score b { display: block; font: 700 4rem/1 var(--title); }
 .weak { display: grid; gap: .35rem; }
@@ -37,6 +35,7 @@
   .interview { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 0; padding: 2.6rem .6rem .8rem; }
   .kai-box { width: 9rem; margin-bottom: -.4rem; }
   .talk { align-self: start; padding: .9rem 1rem 1.1rem; }
+  .talk .foot { --edge: 1.1rem; }
   .talk .bubble { margin-bottom: .7rem; font-size: 1.12rem; }
   .answer textarea { height: 7rem; }
 }

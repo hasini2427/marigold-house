@@ -3,16 +3,16 @@
 // keys into moves, and plays the steps that come back as animations.
 
 import { catSVG } from "../art/cat.js";
+import { kaiSVG } from "../art/kai.js";
 import { roomPicture } from "../art/scene.js";
 import { powerArt, tileArt } from "../art/tiles.js";
 import { Board } from "../board.js";
 import { getLevel, TILES } from "../data/levels.js";
 import { ROOM_ORDER, ROOMS } from "../data/rooms.js";
 import { allDone, countStep } from "../goals.js";
-import { nextLesson, questionMaker, teacherName } from "../learning.js";
+import { nextLesson, questionMaker, teacherLanguage } from "../learning.js";
 import { askPanel, openPanel } from "../parts/panel.js";
 import { showQuestion } from "../parts/question.js";
-import { teacherSVG } from "../parts/teacher.js";
 import { sounds, toggleSound } from "../sound.js";
 import { save, state } from "../state.js";
 import { goalArt, tipFor } from "./start.js";
@@ -472,7 +472,7 @@ export function playScreen(app, show) {
       title: "Level complete!",
       className: "win-panel",
       closable: false,
-      html: `<div class="win-star">${tileArt("star")}</div><div class="win-cat">${teacherName() ? teacherSVG("joy") : catSVG("joy")}</div>
+      html: `<div class="win-star">${tileArt("star")}</div><div class="win-cat">${teacherLanguage() ? kaiSVG("joy") : catSVG("joy")}</div>
         <p>You won a star for the house.${topic ? ` New in your notebook: <b>${topic}</b>.` : ""}</p>
         <button class="big-button is-huge" data-close="home">Decorate</button>`,
     });

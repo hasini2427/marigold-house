@@ -19,7 +19,7 @@ A cozy match-3 game that teaches coding, interview questions, the basics of trad
 | ![A match-3 level](docs/level.png) | ![Choosing a style for the parasol](docs/style.png) |
 | ![A question during a level](docs/question.png) | ![A mock interview with Kai](docs/interview.png) |
 
-| The game on a phone | A German lesson with Lukas |
+| The game on a phone | A German lesson with Kai |
 |---|---|
 | ![The game on a phone](docs/phone.png) | ![A German lesson with words to tap and hear](docs/german.png) |
 
@@ -31,7 +31,7 @@ A cozy match-3 game that teaches coding, interview questions, the basics of trad
 - **9 rooms and 70 things to repair**, from the living room to the library, the music room and the pool, each in three styles. Tap a finished object to change it for free.
 - **217 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 52 of interview theory, 27 about shares, charts and risk, and 107 of German. You can switch at any time.
 - **Mock interviews with Kai.** Choose a big IT company, a product company, web development or HR. He asks six quick questions and two that you answer in your own words, then says what to practise.
-- **Lukas, the German teacher,** takes you from your first hello (A1) through A2 and B1 to a first look at B2.
+- **Kai teaches German too.** He takes you from your first hello (A1) through A2 and B1 to a first look at B2.
 - **German out loud.** Tap a word to hear it, in any browser that has a German voice.
 - **A notebook** that keeps every lesson you have finished.
 - **Original SVG art, and music made in the browser.** There are no image or audio files. The tune is a soft piano version of Pachelbel's Canon, played note by note from a list of numbers.

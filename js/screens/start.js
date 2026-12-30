@@ -4,7 +4,7 @@
 
 import { tileArt } from "../art/tiles.js";
 import { getLevel } from "../data/levels.js";
-import { nextLesson, teacherName } from "../learning.js";
+import { nextLesson, teacherLanguage } from "../learning.js";
 import { openPanel } from "../parts/panel.js";
 import { cardHTML } from "../parts/question.js";
 import { teacherSays } from "../parts/teacher.js";
@@ -46,9 +46,9 @@ export function openLevel(show) {
     if (index < cards.length) {
       const name = `<span class="lesson-name"><b>${lesson.subject}</b> ${lesson.topic}</span>`;
       place.innerHTML = `
-        ${teacherName() ? teacherSays("talk", name) : `<p>${name}</p>`}
+        ${teacherLanguage() ? teacherSays("talk", name) : `<p>${name}</p>`}
         <div class="lesson">${cardHTML(cards[index])}</div>
-        <button class="big-button is-huge">Got it</button>`;
+        <div class="foot"><button class="big-button is-huge">Got it</button></div>`;
       place.querySelector(".big-button").addEventListener("click", () => {
         sounds.tap();
         index += 1;
@@ -59,7 +59,7 @@ export function openLevel(show) {
         <h3>Your goal</h3>
         <ul class="goals">${Object.entries(level.goals).map(([key, count]) => `<li>${goalArt(key)}<b>${count}</b></li>`).join("")}</ul>
         <p class="tip">${tipFor(level.number)}</p>
-        <button class="big-button is-huge" data-close="play">Play</button>`;
+        <div class="foot"><button class="big-button is-huge" data-close="play">Play</button></div>`;
     }
     place.querySelector(".big-button").focus({ preventScroll: true });
     panel.querySelector(".panel-body").scrollTop = 0;

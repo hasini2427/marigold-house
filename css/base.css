@@ -74,7 +74,9 @@ code { padding: .05em .3em; font: 700 .95em Consolas, Menlo, monospace; color: #
 .word svg { position: absolute; left: .7rem; width: 1.5rem; color: #2b6f9f; }
 .word b { font-size: 1.12rem; font-weight: 800; overflow-wrap: anywhere; }
 /* Stays in sight while a long lesson is scrolled. */
-.start > .big-button { position: sticky; bottom: 0; }
+/* The main button stays in sight while a long card is scrolled. The strip behind
+   it hides the words that pass under it. */
+.foot { --edge: 1.4rem; position: sticky; z-index: 1; bottom: calc(-1 * var(--edge)); margin-bottom: calc(-1 * var(--edge)); padding: .7rem 0 var(--edge); background: linear-gradient(#fff0, var(--cream) .7rem); }
 .line { margin-top: .75rem; padding: .7rem 1rem; font-size: 1.25rem; font-weight: 800; background: #e2f2fd; border-radius: 14px; }
 .sample-button { padding: .2rem .7rem; background: #eee; border: 1px solid #888; border-radius: 4px; }
 .sample-box { display: inline-block; padding: .2rem .7rem; color: #fff; background: #a968dc; border-radius: 4px; }
@@ -109,7 +111,7 @@ code { padding: .05em .3em; font: 700 .95em Consolas, Menlo, monospace; color: #
 .chart .chart-name { fill: #c4316b; }
 .chart .chart-average { stroke: #2b7fbd; stroke-width: 3.5; }
 
-/* ---- the teachers ---- */
+/* ---- the teacher ---- */
 
 .teacher-row { display: flex; align-items: flex-end; }
 .teacher { display: block; flex: none; width: 7.5rem; }
