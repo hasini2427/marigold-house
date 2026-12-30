@@ -1,6 +1,8 @@
 // speak.js
-// Reads German out loud with the voices that are already on the device
+// Reads words out loud with the voices that are already on the device
 // (the Web Speech API). Any button with data-say speaks when it is tapped.
+
+import { state } from "../state.js";
 
 const speech = window.speechSynthesis;
 
@@ -22,6 +24,19 @@ function say(text) {
   speech.cancel();
   speech.speak(words);
   return true;
+}
+
+// Kai's questions in the mock interview. Without an English voice he stays quiet.
+export function speakEnglish(text) {
+  const all = speech?.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("en")) ?? [];
+  const english = all.find((voice) => /david|mark|guy|ryan|daniel|prabhat|ravi|(^|[^e])male/i.test(voice.name)) ?? all[0];
+  if (!english || !state.sound) return;
+  const words = new SpeechSynthesisUtterance(text);
+  words.voice = english;
+  words.lang = english.lang;
+  words.rate = 0.95;
+  speech.cancel();
+  speech.speak(words);
 }
 
 export function listenForWords() {

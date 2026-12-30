@@ -1,10 +1,10 @@
 # Marigold House
 
-A cozy match-3 game that teaches coding, the basics of trading and German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
+A cozy match-3 game that teaches coding, interview questions, the basics of trading and German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
 
 **[Play it here](https://hasini2427.github.io/marigold-house/)**
 
-![The living room, half repaired](docs/house.png)
+![The whole house from above, half repaired](docs/house.png)
 
 ## How to play
 
@@ -12,11 +12,12 @@ A cozy match-3 game that teaches coding, the basics of trading and German. Win l
 2. **Match tiles.** Swap two tiles to make a line of three. Reach the goal before you run out of moves.
 3. **Answer a question** when the bulb is full. A right answer gives you a rocket, a paper plane or a bomb.
 4. **Win a star and decorate.** Choose one of three styles for every sofa, wall and lamp.
+5. **Practise an interview** with Kai whenever you like.
 
 | | |
 |---|---|
 | ![A match-3 level](docs/level.png) | ![Choosing a style for the sofa](docs/style.png) |
-| ![A question during a level](docs/question.png) | ![The garden](docs/garden.png) |
+| ![A question during a level](docs/question.png) | ![A mock interview with Kai](docs/interview.png) |
 
 | The game on a phone | A German lesson with Lukas |
 |---|---|
@@ -26,8 +27,10 @@ A cozy match-3 game that teaches coding, the basics of trading and German. Win l
 
 - **40 levels** with boxes, metal boxes, dust, ropes and boards of different shapes. After level 40 the harder half comes round again.
 - **Five power-ups**, and big blasts when you swap two of them together.
+- **A whole house seen from above**, with a camera that moves to the room you are working on.
 - **4 rooms and 31 things to repair**, each in three styles. Tap a finished object to change it for free.
-- **165 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 27 about shares, charts and risk, and 107 of German. You can switch at any time.
+- **217 mini-lessons:** 31 about Python, JavaScript, HTML and CSS, 52 of interview theory, 27 about shares, charts and risk, and 107 of German. You can switch at any time.
+- **Mock interviews with Kai.** Choose a big IT company, a product company, web development or HR. He asks six quick questions and two that you answer in your own words, then says what to practise.
 - **Lukas, the German teacher,** takes you from your first hello (A1) through A2 and B1 to a first look at B2.
 - **German out loud.** Tap a word to hear it, in any browser that has a German voice.
 - **A notebook** that keeps every lesson you have finished.
@@ -37,6 +40,8 @@ A cozy match-3 game that teaches coding, the basics of trading and German. Win l
 
 The trading lessons are for learning only. They are not financial advice.
 
+The interview questions are written for this game. The topics come from what candidates and preparation guides report, and no company has published them as its official list.
+
 ## How the code works
 
 Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
@@ -45,11 +50,14 @@ Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
 |---|---|
 | `js/board.js` | All the match-3 rules, with no drawing. A move returns a list of steps: tiles cleared, tiles fallen, tiles mixed |
 | `js/screens/play.js` | Turns taps and keys into moves, and plays those steps as animations |
-| `js/screens/house.js` | The room, the to-do list and choosing a style |
+| `js/screens/house.js` | The house, the to-do list and choosing a style |
+| `js/screens/interview.js` | The mock interview and its score |
 | `js/learning.js` | Cuts long lessons into mini-lessons and picks the next question |
-| `js/parts/speak.js` | Reads German words out loud with the Web Speech API |
+| `js/art/iso.js` | Turns a place on the grid of the house into a point on the screen, and draws blocks in 3D |
+| `js/parts/camera.js` | Shows the whole house or moves to one room |
+| `js/parts/speak.js` | Reads German words and Kai's questions out loud with the Web Speech API |
 | `js/data/` | Levels, rooms and lessons |
-| `js/art/` | The drawings: tiles, furniture, rooms and the cat |
+| `js/art/` | The drawings: tiles, furniture, the house, the cat and the teachers |
 | `js/sound.js` | Music and sounds, made with the Web Audio API |
 | `js/state.js` | Saving and loading |
 

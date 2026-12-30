@@ -1,4 +1,4 @@
-// teacher.js
+// lukas.js
 // Lukas, who teaches the German lessons.
 // Moods: "talk" (friendly), "joy" (a wink after a right answer), "kind" (after a wrong one).
 
@@ -16,20 +16,7 @@ const FACES = {
   kind: { eyes: EYES.open, brows: "M87 101q12-10 28-8M153 101q-12-10-28-8", mouth: '<path d="M104 152q18 9 35-2" class="lip"/>' },
 };
 
-// What he says, with the meaning in brackets.
-const SAYINGS = {
-  talk: ["Los geht's! (Let's go!)", "Schön, dass du da bist! (Nice that you're here!)", "Bist du bereit? (Are you ready?)", "Hör gut zu! (Listen closely!)", "Das schaffst du! (You can do it!)"],
-  joy: ["Super!", "Sehr gut! (Very good!)", "Genau! (Exactly!)", "Perfekt!", "Toll gemacht! (Well done!)"],
-  kind: ["Fast! (Almost!)", "Kein Problem! (No problem!)", "Nicht schlimm! (No harm done!)"],
-};
-
-// Lukas with a speech bubble. "extra" is shown above his words.
-export function teacherSays(mood, extra = "") {
-  const lines = SAYINGS[mood];
-  return `<div class="teacher-row">${teacherSVG(mood)}<p class="bubble">${extra}${lines[Math.floor(Math.random() * lines.length)]}</p></div>`;
-}
-
-export function teacherSVG(mood = "talk") {
+export function lukasSVG(mood = "talk") {
   const { eyes, brows, mouth } = FACES[mood];
   return `<svg class="teacher" viewBox="20 16 200 254" role="img" aria-label="Lukas, your German teacher">
   <path d="M18 272q-2-50 36-60l46-13h40l46 13q38 10 36 60z" fill="#2f5d50"/>

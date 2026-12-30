@@ -1,15 +1,17 @@
 // house.js
-// The room, Biscuit the cat, the to-do list and the big Play button.
+// The house, Biscuit the cat, the to-do list and the big Play button.
 
 import { catSVG } from "../art/cat.js";
 import { COLOURS } from "../art/colours.js";
-import { sceneSVG } from "../art/scene.js";
+import { kaiSVG } from "../art/kai.js";
+import { houseSVG } from "../art/scene.js";
 import { tileArt } from "../art/tiles.js";
 import { ROOM_ORDER, ROOMS } from "../data/rooms.js";
 import { COURSES, LESSONS } from "../learning.js";
+import { moveCamera, viewOf } from "../parts/camera.js";
 import { openPanel } from "../parts/panel.js";
 import { cardHTML } from "../parts/question.js";
-import { sounds, toggleSound } from "../sound.js";
+import { sounds, toggleMusic, toggleSound } from "../sound.js";
 import { restart, save, state } from "../state.js";
 import { openLevel } from "./start.js";
 
@@ -18,9 +20,10 @@ const isFinished = (roomId) => ROOMS[roomId].tasks.every((task) => task.id in pl
 const isRoomOpen = (index) => index === 0 || isFinished(ROOM_ORDER[index - 1]);
 const currentRoom = () => ROOM_ORDER.find((roomId) => !isFinished(roomId)) ?? ROOM_ORDER.at(-1);
 
-export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
+export function houseScreen(app, show, { roomId = currentRoom(), says, near = false } = {}) {
   const room = ROOMS[roomId];
   const index = ROOM_ORDER.indexOf(roomId);
+  let looking = near ? viewOf(room) : viewOf();      // what the camera shows now
 
   app.innerHTML = `
     <div class="scene-box"></div>
@@ -33,12 +36,13 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
     </header>
     <nav class="room-nav" aria-label="Rooms">
       <button class="arrow" id="before" aria-label="Previous room" ${index === 0 ? "disabled" : ""}>‹</button>
-      <h1>${room.name}</h1>
+      <h1><button id="zoom">${room.name}</button></h1>
       <button class="arrow" id="after" aria-label="Next room" ${index < ROOM_ORDER.length - 1 && isRoomOpen(index + 1) ? "" : "disabled"}>›</button>
     </nav>
     <footer class="house-bottom">
       <div class="helper">${catSVG()}<p class="bubble" role="status"></p></div>
       <div class="actions">
+        <button class="square-button is-kai" id="interview" aria-label="Mock interview with Kai">${kaiSVG()}<span>Interview</span></button>
         <button class="square-button" id="tasks">${tileArt("list")}<span>To do</span><i class="badge" hidden></i></button>
         <button class="big-button is-huge" id="play">Level ${state.level}</button>
       </div>
@@ -49,18 +53,21 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
   const next = () => room.tasks.filter((task) => !(task.id in placed(roomId)));
   const affordable = () => next().filter((task) => task.stars <= state.stars);
 
+  // The name of each room and how far it is. Closed rooms show a dash.
+  const pins = Object.fromEntries(ROOM_ORDER.map((id, i) => [id, isRoomOpen(i) ? `${ROOMS[id].name} ${Object.keys(placed(id)).length}/${ROOMS[id].tasks.length}` : "Locked"]));
+
   function drawScene(choices = placed(roomId)) {
-    const scroll = sceneBox.scrollLeft;
-    sceneBox.innerHTML = sceneSVG(roomId, choices);
-    sceneBox.scrollLeft = scroll;
+    sceneBox.innerHTML = houseSVG({ ...state.rooms, [roomId]: choices }, undefined, pins);
+    moveCamera(sceneBox.firstElementChild, looking, { smooth: false, shift: shift() });
   }
 
-  // On phones the room is wider than the screen, so move to what matters.
-  function lookAt(task, smooth = true) {
-    const extra = sceneBox.scrollWidth - sceneBox.clientWidth;
-    if (extra <= 0) return;
-    const middle = ((task?.x || 650) / 1300) * sceneBox.scrollWidth - sceneBox.clientWidth / 2;
-    sceneBox.scrollTo({ left: middle, behavior: smooth ? "smooth" : "instant" });
+  // While a style is chosen on a wide screen, the picker covers the right side.
+  const shift = () => (app.classList.contains("is-choosing") && innerWidth > 700 ? 0.15 : 0);
+
+  function lookAt(view, smooth = true) {
+    looking = view;
+    app.classList.toggle("is-near", view.width < 1000);
+    moveCamera(sceneBox.firstElementChild, view, { smooth, shift: shift() });
   }
 
   function update() {
@@ -105,7 +112,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
     const isNew = !(task.id in placed(roomId));
     app.classList.add("is-choosing");
     app.insertAdjacentHTML("beforeend", `
-      <section class="picker ${task.x > 650 ? "is-left" : ""}" aria-label="${task.label}">
+      <section class="picker" aria-label="${task.label}">
         <h2>${task.label}</h2>
         <div class="styles">${task.styles.map(([name, colour], i) => `<button class="style" data-style="${i}">${thumbnail(task, colour)}<span>${name}</span></button>`).join("")}</div>
         <button class="big-button is-huge" id="keep">Choose this</button>
@@ -134,6 +141,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
       state.rooms[roomId] = { ...placed(roomId), [task.id]: choice };
       save();
       drawScene();
+      lookAt(viewOf(room));
       sounds.place();
       pop(task.id);
       sparkle(task.id);
@@ -146,8 +154,8 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
         setTimeout(roomFinished, 1500);
       }
     });
+    lookAt(viewOf(room, task));
     preview(choice);
-    lookAt(task);
     picker.querySelector(".style").focus({ preventScroll: true });
   }
 
@@ -158,11 +166,11 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
   }
 
   function pop(id) {
-    sceneBox.querySelector(`.item[data-task="${id}"] .item-art`)?.classList.add("is-new");
+    sceneBox.querySelector(`.item[data-room="${roomId}"][data-task="${id}"] .item-art`)?.classList.add("is-new");
   }
 
   function sparkle(id) {
-    const target = sceneBox.querySelector(`[data-task="${id}"]`).getBoundingClientRect();
+    const target = sceneBox.querySelector(`[data-room="${roomId}"][data-task="${id}"]`).getBoundingClientRect();
     const x = Math.min(Math.max(target.left + target.width / 2, 60), innerWidth - 60);
     const y = Math.min(target.top + target.height / 2, innerHeight * 0.55);
     for (let i = 0; i < 14; i += 1) {
@@ -221,12 +229,17 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
     openPanel({
       title: "Menu",
       html: `<div class="menu"><button class="big-button is-blue" id="sound">Sound: ${state.sound ? "on" : "off"}</button>
+        <button class="big-button is-blue" id="music">Music: ${state.music ? "on" : "off"}</button>
         <button class="text-button" id="restart">Start a new game</button></div>
         <p class="small">Trading lessons are for learning only. They are not financial advice.</p>`,
     }).addEventListener("click", (event) => {
       if (event.target.id === "sound") {
         toggleSound();
         event.target.textContent = `Sound: ${state.sound ? "on" : "off"}`;
+      }
+      if (event.target.id === "music") {
+        toggleMusic();
+        event.target.textContent = `Music: ${state.music ? "on" : "off"}`;
       }
       if (event.target.id === "restart") {
         event.target.outerHTML = '<p>This empties your house and your notebook. Are you sure?</p><button class="big-button is-red" id="really">Yes, start again</button>';
@@ -240,29 +253,38 @@ export function houseScreen(app, show, { roomId = currentRoom(), says } = {}) {
   }
 
   drawScene();
-  lookAt(affordable()[0], false);
+  lookAt(looking);
   update();
   say(says ?? (affordable().length ? "You have a star! Open the to-do list and let us fix something." : isFinished(roomId) ? "Everything here is perfect. Shall we play?" : Object.keys(placed(roomId)).length ? "Win a level to get a star for the next job." : room.hello));
 
   app.querySelector("#play").addEventListener("click", () => openLevel(show));
+  app.querySelector("#interview").addEventListener("click", () => show("interview"));
+  app.querySelector("#zoom").addEventListener("click", () => lookAt(looking.width < 1000 ? viewOf() : viewOf(room)));
   app.querySelector("#tasks").addEventListener("click", openTasks);
   app.querySelector("#stars").addEventListener("click", openTasks);
   app.querySelector("#course").addEventListener("click", openCourses);
   app.querySelector("#notes").addEventListener("click", openNotes);
   app.querySelector("#menu").addEventListener("click", openMenu);
-  app.querySelector("#before").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index - 1] }));
-  app.querySelector("#after").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index + 1] }));
+  app.querySelector("#before").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index - 1], near: true }));
+  app.querySelector("#after").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index + 1], near: true }));
 
-  // Tap a finished object in the room to change its style for free.
+  // Tap a room to go there. Tap a finished object in this room to change its style for free.
   sceneBox.addEventListener("click", (event) => {
-    const id = event.target.closest("[data-task]")?.dataset.task;
-    if (id && id in placed(roomId) && !app.classList.contains("is-choosing")) chooseStyle(room.tasks.find((task) => task.id === id));
+    if (app.classList.contains("is-choosing")) return;
+    const { room: tapped, task: id } = event.target.closest("[data-room]")?.dataset ?? {};
+    const goal = event.target.closest("[data-pin]")?.dataset.pin ?? tapped;
+    if (!goal || !isRoomOpen(ROOM_ORDER.indexOf(goal))) return;
+    if (goal !== roomId) show("house", { roomId: goal, near: true });
+    else if (looking.width > 1000) lookAt(viewOf(room));
+    else if (id in placed(roomId)) chooseStyle(room.tasks.find((task) => task.id === id));
   });
+  const onResize = () => lookAt(looking, false);
+  addEventListener("resize", onResize);
 
   if (!state.started) {
     state.started = true;
     save();
     openCourses();
   }
-  return () => app.classList.remove("is-choosing");
+  return () => removeEventListener("resize", onResize);
 }

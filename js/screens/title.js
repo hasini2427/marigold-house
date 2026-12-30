@@ -1,18 +1,19 @@
 // title.js
 
 import { catSVG } from "../art/cat.js";
-import { sceneSVG } from "../art/scene.js";
+import { houseSVG } from "../art/scene.js";
 import { ROOMS } from "../data/rooms.js";
 import { startSound } from "../sound.js";
 import { save, state } from "../state.js";
 
 export function titleScreen(app, show) {
-  const finished = Object.fromEntries(ROOMS.garden.tasks.map((task) => [task.id, 0]));
+  // The picture shows the finished house, as a promise.
+  const finished = Object.fromEntries(Object.entries(ROOMS).map(([id, room]) => [id, Object.fromEntries(room.tasks.map((task, i) => [task.id, i % 3]))]));
   app.innerHTML = `
-    <div class="title-back">${sceneSVG("garden", finished)}</div>
+    <div class="title-back">${houseSVG(finished, "-600 -130 1264 800")}</div>
     <main class="title-card">
       <h1><span>Marigold</span> <span>House</span></h1>
-      <p>Match, decorate and learn coding, trading or German.</p>
+      <p>Match, decorate, learn, and get ready for interviews.</p>
       <button class="big-button is-huge" data-sound="yes">${state.started ? "Continue" : "Play"}</button>
       <button class="text-button" data-sound="no">${state.started ? "Continue" : "Play"} without sound</button>
     </main>

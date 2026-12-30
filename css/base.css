@@ -41,6 +41,7 @@ svg { display: block; }
 .big-button.is-red { --face: #e2574c; --edge: #a4322a; }
 .text-button { padding: 0 1rem; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
 .chip { display: inline-flex; align-items: center; gap: .35rem; min-width: 48px; padding: .2rem .8rem; background: var(--cream); border: 3px solid var(--orange); border-radius: 99px; box-shadow: 0 3px 0 var(--orange-dark); }
+.chip[hidden] { display: none; }
 .chip svg { width: 1.8rem; height: 1.8rem; }
 .chip b { font-size: 1.2rem; font-weight: 700; }
 
@@ -108,12 +109,13 @@ code { padding: .05em .3em; font: 700 .95em Consolas, Menlo, monospace; color: #
 .chart .chart-name { fill: #c4316b; }
 .chart .chart-average { stroke: #2b7fbd; stroke-width: 3.5; }
 
-/* ---- Lukas, the German teacher ---- */
+/* ---- the teachers ---- */
 
 .teacher-row { display: flex; align-items: flex-end; }
 .teacher { display: block; flex: none; width: 7.5rem; }
 .teacher .lid { fill: none; stroke: #2b1a12; stroke-width: 3.5; stroke-linecap: round; }
 .teacher .lip { fill: none; stroke: #8a4334; stroke-width: 3; stroke-linecap: round; }
+.kai-line { fill: none; stroke: #8c4f4c; stroke-width: 2.4; stroke-linecap: round; }
 .teacher-row .bubble { flex: 1; align-self: center; max-width: none; text-align: left; }
 .teacher-row .lesson-name { display: block; }
 .teacher-row + .lesson { margin-top: 0; }

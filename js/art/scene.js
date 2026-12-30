@@ -1,92 +1,121 @@
 // scene.js
-// Draws a whole room: walls, floor and everything that has been placed.
-// "choices" says which style was picked: { sofa: 1 }. Tasks without a choice
-// are drawn old and dusty.
+// Draws the whole house and its garden, seen from above at an angle.
+// "rooms" says which styles were picked: { living: { sofa: 1 } }. Tasks without
+// a choice are drawn old and dusty.
 
 import { ROOMS } from "../data/rooms.js";
 import { COLOURS } from "./colours.js";
+import { tree } from "./furniture.js";
+import { at, block, disc, face, mix, onLeft, onRight, shades } from "./iso.js";
 
-const BACK = { left: 190, right: 1110, floor: 500 };   // the corners of the back wall
-const EYE = { x: 650, y: 161 };                        // where the floor lines meet
+export const WORLD = { x: -1050, y: -300, width: 2100, height: 1240 };   // the whole picture
+const WALL = 2.9;                                                          // how high the walls are
 
-// The x on the floor at height y, for a line that starts at x on the back wall.
-const floorX = (x, y) => (EYE.x + ((x - EYE.x) * (y - EYE.y)) / (BACK.floor - EYE.y)).toFixed(1);
+const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join("");
 
-function floor(p, pattern, old) {
-  const rows = pattern === "checks" ? [500, 524, 554, 592, 640, 702, 800] : [500, 545, 610, 700, 800];
-  const count = pattern === "checks" ? 14 : 18;
-  const width = (BACK.right - BACK.left) / 10;
-  const start = EYE.x - (width * count) / 2;
-  let out = `<rect y="500" width="1300" height="300" fill="${p.a}"/>`;
-  for (let row = 0; row < rows.length - 1; row += 1) {
-    for (let i = 0; i < count; i += 1) {
-      const [x1, x2] = [start + i * width, start + (i + 1) * width];
-      const [y1, y2] = [rows[row], rows[row + 1]];
-      const mix = pattern === "checks" ? (row + i) % 2 : (i * 7 + row * 5) % 4;
-      const fill = mix === 0 ? p.c : p.a;
-      const opacity = pattern === "checks" ? 1 : [0.55, 1, 0.9, 1][mix];
-      out += `<path d="M${floorX(x1, y1)} ${y1}L${floorX(x2, y1)} ${y1} ${floorX(x2, y2)} ${y2} ${floorX(x1, y2)} ${y2}z" fill="${fill}" fill-opacity="${opacity}" stroke="${p.b}" stroke-opacity=".45" stroke-width="2"/>`;
+function floor({ x, y, w, d }, p, pattern, old) {
+  let out = face([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], p.b);
+  if (pattern === "checks") {
+    for (let i = 0; i < w; i += 1) for (let j = 0; j < d; j += 1) out += face([[x + i, y + j], [x + i + 1, y + j], [x + i + 1, y + j + 1], [x + i, y + j + 1]], (i + j) % 2 ? p.c : p.a, 'stroke-opacity=".3"');
+  } else {
+    // Long boards, each row cut in different places.
+    for (let row = 0; row < d * 2; row += 1) {
+      for (let start = -((row * 1.7) % 3), i = 0; start < w; start += 3, i += 1) {
+        const [a, b] = [x + Math.max(start, 0) + 0.03, x + Math.min(start + 3, w) - 0.03];
+        if (b > a) out += face([[a, y + row / 2 + 0.03], [b, y + row / 2 + 0.03], [b, y + row / 2 + 0.47], [a, y + row / 2 + 0.47]], mix(p.a, (row + i) % 2 ? p.c : p.b, ((row * 3 + i) % 4) * 0.13), 'stroke="none"');
+      }
     }
   }
-  if (old) out += '<g fill="#6b5a45" opacity=".55"><path d="M420 620l60-16 50 20-40 26-66-6zM860 690l70-20 64 22-52 30-70-8z"/></g><path d="M250 720l40-30 24 30 44-24" stroke="#6b5a45" stroke-width="5" fill="none"/>';
+  if (old) out += [[0.3, 0.6], [0.7, 0.35], [0.55, 0.8]].map(([a, b], i) => disc(x + w * a, y + d * b, 0, 0.7 + i * 0.2, "#6b5a45", 'opacity=".4"')).join("");
   return out;
 }
 
-function walls(p, pattern, old) {
+// The paper on one wall, "length" steps long. 0,0 is its top left corner.
+function paper(length, p, pattern, old) {
+  const base = `<rect width="${length}" height="${WALL}" fill="${mix(p.c, "#ffffff", 0.25)}"/>`;
   const art = {
-    stripes: `<rect width="56" height="56" fill="${p.c}"/><rect width="28" height="56" fill="${p.a}" opacity=".55"/>`,
-    dots: `<rect width="56" height="56" fill="${p.c}"/><circle cx="14" cy="14" r="7" fill="${p.a}" opacity=".7"/><circle cx="42" cy="42" r="7" fill="${p.a}" opacity=".7"/>`,
-    flowers: `<rect width="56" height="56" fill="${p.c}"/><g fill="${p.a}" opacity=".75">${[[16, 16], [44, 44]].map(([x, y]) => `<circle cx="${x - 5}" cy="${y}" r="5"/><circle cx="${x + 5}" cy="${y}" r="5"/><circle cx="${x}" cy="${y - 5}" r="5"/><circle cx="${x}" cy="${y + 5}" r="5"/>`).join("")}</g><circle cx="16" cy="16" r="3" fill="#fff"/><circle cx="44" cy="44" r="3" fill="#fff"/>`,
+    stripes: repeat(length * 2, (i) => (i % 2 ? "" : `<rect x="${i / 2}" width=".5" height="${WALL}" fill="${p.a}" opacity=".45"/>`)),
+    dots: repeat(length * 4, (i) => `<circle cx="${Math.floor(i / 4) + (i % 2) * 0.5 + 0.25}" cy="${(i % 4) * 0.6 + 0.35}" r=".1" fill="${p.a}"/>`),
+    flowers: repeat(length * 3, (i) => { const [x, y] = [Math.floor(i / 3) + (i % 2) * 0.5 + 0.25, (i % 3) * 0.75 + 0.4]; return `<path d="M${x - 0.14} ${y}h.28M${x} ${y - 0.14}v.28" stroke="${p.a}" stroke-width=".15" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r=".06" fill="#fff"/>`; }),
   }[pattern];
   const trim = old ? "#a3957f" : "#fffaf0";
-  const edge = old ? "#7d705d" : "#dcc7a4";
-  return `<pattern id="paper" width="56" height="56" patternUnits="userSpaceOnUse">${art}</pattern>
-    <path d="M0 0H1300V640L1110 500H190L0 640z" fill="url(#paper)"/>
-    <path d="M0 0H190V500L0 640z" fill="#5b3a22" opacity=".13"/><path d="M1300 0H1110V500l190 140z" fill="#5b3a22" opacity=".2"/>
-    <path d="M190 392H1110V500H190zM190 392L0 504V640L190 500zM1110 392l190 112v136l-190-140z" fill="${trim}"/>
-    <path d="M190 392L0 504V640L190 500zM1110 392l190 112v136l-190-140z" fill="#5b3a22" opacity=".1"/>
-    <path d="M0 504L190 392H1110l190 112" fill="none" stroke="${edge}" stroke-width="9"/><path d="M0 634L190 494H1110l190 140" fill="none" stroke="${edge}" stroke-width="14"/>
-    ${Array.from({ length: 9 }, (_, i) => `<rect x="${206 + i * 101}" y="412" width="80" height="66" rx="5" fill="none" stroke="${edge}" stroke-width="4"/>`).join("")}
-    <path d="M0 0H1300V26L1110 56H190L0 26z" fill="${trim}"/><path d="M0 28L190 58H1110l190-30" fill="none" stroke="${edge}" stroke-width="6"/>
-    ${old ? '<g fill="#8d806c" opacity=".6"><path d="M380 130l60 20-10 60-54 26-20-60zM880 90l70 10 10 70-60 10z"/></g><path d="M790 230l24 40-16 30 30 44" stroke="#6b5f4e" stroke-width="5" fill="none"/>' : ""}`;
+  const cracks = old ? '<path d="M1.5.4l.4.5-.3.4.5.7M5 .2l-.3.6.4.3" stroke="#75695a" stroke-width=".05" fill="none"/><path d="M3 1l.8.2-.2.7-.7-.1z" fill="#8d806c" opacity=".6"/>' : "";
+  return `${base}${art}${cracks}<rect y="${WALL - 0.55}" width="${length}" height=".55" fill="${trim}"/>${repeat(length, (i) => `<rect x="${i + 0.12}" y="${WALL - 0.44}" width=".76" height=".3" fill="none" stroke="#5b3a22" stroke-opacity=".18" stroke-width=".04"/>`)}<rect width="${length}" height=".1" fill="${trim}"/>`;
 }
 
-const sky = `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7fd0f5"/><stop offset="1" stop-color="#dff5ff"/></linearGradient>
-  <rect width="1300" height="800" fill="url(#sky)"/><circle cx="1010" cy="170" r="92" fill="#fff6c9" opacity=".6"/><circle cx="1010" cy="170" r="58" fill="#ffdf63"/>
-  <g fill="#fff"><ellipse cx="330" cy="150" rx="96" ry="28"/><ellipse cx="372" cy="126" rx="54" ry="34"/><ellipse cx="760" cy="232" rx="76" ry="20"/><ellipse cx="730" cy="216" rx="38" ry="22"/></g>
-  <path d="M0 440q190-120 400-40t420-30 480 30v400H0z" fill="#a5dc7c"/>`;
-const lawn = (old) => `<path d="M0 500q320-34 650-10t650 0v310H0z" fill="${old ? "#a9b06a" : "#7cc653"}"/><path d="M0 640q340-40 660 0t640-10v170H0z" fill="${old ? "#98a05c" : "#6ab744"}"/>`;
-
-const cobweb = `<g stroke="#f4efe4" stroke-width="3" fill="none" opacity=".75"><path d="M-46-40L46 40M46-40L-46 40M0-52V52M-56 0H56M-30-27Q0-14 30-27 16 0 30 27 0 14-30 27-16 0-30-27M-14-12Q0-6 14-12 8 0 14 12 0 6-14 12-8 0-14-12"/></g>`;
-const weeds = `<g stroke="#8d8b4a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M-40 0q-4-34-20-44M-26 0q4-40-4-62M-8 0q8-30 24-42"/></g>`;
-
-function placed(task, colour, isOld, outside) {
-  const art = task.draw(isOld ? COLOURS.old : COLOURS[colour]);
-  const wide = ["path", "fence", "lights", "rug"].includes(task.id);
-  const cover = !isOld || wide ? "" : `<g transform="translate(-40 ${task.id === "window" || task.id === "pictures" || task.id === "pendants" ? 0 : -100})">${outside ? weeds : cobweb}</g>`;
-  const tilt = isOld && !wide ? "rotate(-2.5)" : "";
-  return `<g class="item ${isOld ? "is-old" : ""}" data-task="${task.id}" transform="translate(${task.x} ${task.y}) scale(${task.size}) ${tilt}"><g class="item-art">${art}${cover}</g></g>`;
+function walls({ x, y, w, d }, p, pattern, old) {
+  const cap = shades(old ? "#b9ab93" : "#fff4dd");
+  return `${block(x - 0.3, y - 0.3, 0, w + 0.3, 0.3, WALL, cap)}${block(x - 0.3, y - 0.3, 0, 0.3, d + 0.3, WALL, cap)}
+    ${onLeft(x, y, WALL, paper(w, p, pattern, old))}${onRight(x, y + d, WALL, `${paper(d, p, pattern, old)}<rect width="${d}" height="${WALL}" fill="#5b3a22" opacity=".1"/>`)}`;
 }
 
-export function sceneSVG(roomId, choices = {}) {
-  const room = ROOMS[roomId];
-  const pick = (id) => {
-    const task = room.tasks.find((item) => item.id === id);
-    const style = task.styles[choices[id]];
-    return style ? [COLOURS[style[1]], style[2], false] : [COLOURS.old, id === "floor" ? "boards" : "stripes", true];
+// ---- the ground outside ----
+
+const bush = (x, y, size = 1, flower = "") => { const [a, b] = at(x, y); return `<g transform="translate(${a} ${b}) scale(${size})"><ellipse cx="2" cy="3" rx="36" ry="13" fill="#2f5416" opacity=".25"/><circle cx="-18" cy="-12" r="18" fill="#4c9a37"/><circle cx="17" cy="-12" r="19" fill="#438c30"/><circle cx="0" cy="-22" r="21" fill="#62b546"/><circle cx="-8" cy="-28" r="9" fill="#86cc58"/>${flower ? [[-20, -16], [2, -10], [18, -20], [-4, -34]].map(([c, d]) => `<circle cx="${c}" cy="${d}" r="5" fill="${flower}"/><circle cx="${c}" cy="${d}" r="2" fill="#fff2a8"/>`).join("") : ""}</g>`; };
+const GREEN = { a: "#5fae45", b: "#3f8a32", c: "#8ad062", m: "#fff" };
+const FOREST = [[-4, -4], [0, -5], [5, -6], [10, -6], [15, -5.5], [20, -5], [-6, 0], [-6.5, 5], [-6, 10], [-6.5, 15], [25, 0], [26, 6], [26, 13], [27, 20], [-7, 20], [-3, 27], [4, 28.5], [25, 25], [18, 29], [29, 10], [-9, 13], [-9, 6], [9, -9], [2, -9], [16, -9], [23, -6], [28, 2], [-9, 19], [27, 24], [-8, 25]];
+
+function ground(old) {
+  const grass = old ? ["#a3ad62", "#959f55", "#b5bc78"] : ["#7cc653", "#6ab744", "#92d568"];
+  return `<rect x="${WORLD.x}" y="${WORLD.y}" width="${WORLD.width}" height="${WORLD.height}" fill="${grass[0]}"/>
+    ${repeat(26, (i) => disc(((i * 7.3) % 36) - 9, ((i * 11.9) % 38) - 9, 0, 1.6 + (i % 3) * 0.9, grass[1 + (i % 2)], 'opacity=".45"'))}
+    ${repeat(60, (i) => { const [x, y] = at(((i * 5.7) % 34) - 8, ((i * 9.1) % 36) - 8); return `<path d="M${x.toFixed(0)} ${y.toFixed(0)}l-4-9m4 9v-11m0 11l5-8" stroke="${grass[1]}" stroke-width="2.5" stroke-linecap="round"/>`; })}`;
+}
+const trees = (list) => [...list].sort((a, b) => a[0] + a[1] - b[0] - b[1]).map(([x, y], i) => { const [a, b] = at(x, y); return `<g transform="translate(${a} ${b}) scale(${1 + (i % 3) * 0.14})">${tree(GREEN, false)}</g>`; }).join("");
+
+// ---- everything together ----
+
+function pin(roomId, text) {
+  const [x, y] = middleOf(ROOMS[roomId]);
+  const width = text.length * 11 + 34;
+  return `<g class="pin" data-pin="${roomId}" transform="translate(${x} ${y - 30})"><g><path d="M-9 17h18l-9 13z" fill="#f5923e"/><rect x="${-width / 2}" y="-19" width="${width}" height="38" rx="19" fill="#fff6e3" stroke="#f5923e" stroke-width="4"/><text text-anchor="middle" y="6.5">${text}</text></g></g>`;
+}
+
+// "high" is how far above the floor it hangs.
+const cobweb = (high = 1) => `<g stroke="#f4efe4" stroke-width="1.6" fill="none" opacity=".85" transform="translate(0 ${-high * 34})"><path d="M-20-17L20 17M20-17L-20 17M0-23V23M-24 0H24M-13-12Q0-6 13-12 7 0 13 12 0 6-13 12-7 0-13-12"/></g>`;
+const FLAT = ["windows", "window", "pictures", "path", "rug"];
+const depth = (task) => (FLAT.includes(task.id) ? FLAT.indexOf(task.id) - 90 : ["pendants", "lights"].includes(task.id) ? 900 : task.x + task.y);
+
+function furniture(roomId, choices) {
+  return ROOMS[roomId].tasks.filter((task) => typeof task.draw === "function").sort((a, b) => depth(a) - depth(b)).map((task) => {
+    const colour = task.styles[choices[task.id]]?.[1];
+    const [x, y] = at(task.x, task.y);
+    return `<g class="item ${colour ? "" : "is-old"}" data-room="${roomId}" data-task="${task.id}" transform="translate(${x} ${y})"><g class="item-art">${task.draw(COLOURS[colour ?? "old"])}${colour || ["path", "fence", "rug", "lights"].includes(task.id) ? "" : cobweb(task.z)}</g></g>`;
+  }).join("");
+}
+
+function indoors(roomId, choices) {
+  const { area, tasks } = ROOMS[roomId];
+  const paint = (id, draw, plain) => {
+    const style = tasks.find((task) => task.id === id).styles[choices[id]];
+    return `<g data-room="${roomId}" data-task="${id}">${style ? draw(area, COLOURS[style[1]], style[2], false) : draw(area, COLOURS.old, plain, true)}</g>`;
   };
-  const base = room.outside
-    ? sky + lawn(!Object.keys(choices).length)
-    : `<g data-task="walls">${walls(...pick("walls"))}</g><g data-task="floor">${floor(...pick("floor"))}</g>`;
-  const items = room.tasks
-    .filter((task) => typeof task.draw === "function")
-    // Things on the wall or flat on the ground first, then from back to front.
-    .sort((a, b) => depth(a) - depth(b))
-    .map((task) => placed(task, task.styles[choices[task.id]]?.[1], !(task.id in choices), room.outside))
-    .join("");
-  const light = !room.outside && "window" in choices ? '<path d="M560 420L740 420 1010 800H420z" fill="#fff3b0" opacity=".2"/>' : "";
-  return `<svg class="scene" viewBox="0 0 1300 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${room.name}">${base}${items}${light}</svg>`;
+  return paint("floor", floor, "boards") + paint("walls", walls, "stripes") + furniture(roomId, choices);
 }
 
-const FLAT = ["window", "pictures", "path", "rug"];
-const depth = (task) => (FLAT.includes(task.id) ? FLAT.indexOf(task.id) : ["pendants", "lights"].includes(task.id) ? 2000 : task.y);
+// "view" is the part of the picture to show: "x y width height". "pins" are the
+// names above the rooms: { living: "Living Room" }.
+export function houseSVG(rooms, view = `${WORLD.x} ${WORLD.y} ${WORLD.width} ${WORLD.height}`, pins = {}) {
+  const choices = (roomId) => rooms[roomId] ?? {};
+  const base = shades("#c9a77c");
+  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Marigold House and its garden">
+    ${ground(!("path" in choices("garden")))}${trees(FOREST.filter(([x, y]) => x + y < 18))}${bush(-1.6, 9, 1, "#ffdc55")}${bush(-1.7, 13)}
+    ${block(-0.4, -0.4, -0.3, 19.7, 8.6, 0.3, base)}${block(-0.4, 7.8, -0.3, 11.6, 9.5, 0.3, base)}
+    ${indoors("kitchen", choices("kitchen"))}${indoors("bedroom", choices("bedroom"))}${indoors("living", choices("living"))}
+    ${bush(20.6, 5.5, 0.9, "#ee8098")}${bush(20.8, 8.4)}
+    ${furniture("garden", choices("garden"))}
+    ${bush(0, 18.8, 0.9, "#ffffff")}${bush(20.8, 18.5, 1, "#ff9d3b")}${trees(FOREST.filter(([x, y]) => x + y >= 18))}
+    <g class="pins">${Object.entries(pins).map(([id, text]) => pin(id, text)).join("")}</g>
+  </svg>`;
+}
+
+// The middle of a room or of one object, on the screen.
+export const middleOf = ({ area }) => at(area.x + area.w / 2, area.y + area.d / 2, 0.8);
+export const placeOf = (room, task) => (task.x === undefined ? middleOf(room) : at(task.x, task.y, task.z ?? 0.8));
+
+// A close look at one room, for behind the board and the title.
+export function roomView(roomId, zoom = 1) {
+  const [x, y] = middleOf(ROOMS[roomId]);
+  const [width, height] = [760 / zoom, 480 / zoom];
+  return `${x - width / 2} ${y - height / 2} ${width} ${height}`;
+}

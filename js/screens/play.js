@@ -3,16 +3,16 @@
 // keys into moves, and plays the steps that come back as animations.
 
 import { catSVG } from "../art/cat.js";
-import { teacherSVG } from "../art/teacher.js";
-import { sceneSVG } from "../art/scene.js";
+import { houseSVG, roomView } from "../art/scene.js";
 import { powerArt, tileArt } from "../art/tiles.js";
 import { Board } from "../board.js";
 import { getLevel, TILES } from "../data/levels.js";
 import { ROOM_ORDER, ROOMS } from "../data/rooms.js";
 import { allDone, countStep } from "../goals.js";
-import { hasTeacher, nextLesson, questionMaker } from "../learning.js";
+import { nextLesson, questionMaker, teacherName } from "../learning.js";
 import { askPanel, openPanel } from "../parts/panel.js";
 import { showQuestion } from "../parts/question.js";
+import { teacherSVG } from "../parts/teacher.js";
 import { sounds, toggleSound } from "../sound.js";
 import { save, state } from "../state.js";
 import { goalArt, tipFor } from "./start.js";
@@ -43,7 +43,7 @@ export function playScreen(app, show) {
   let hintTimer;
 
   app.innerHTML = `
-    <div class="play-back">${sceneSVG(roomId, state.rooms[roomId] ?? {})}</div>
+    <div class="play-back">${houseSVG(state.rooms, roomView(roomId))}</div>
     <aside class="play-side">
       <div class="moves"><small>Moves</small><b>${moves}</b></div>
       <ul class="goals" aria-label="Goals">${Object.entries(goals).map(([key, count]) => `<li data-goal="${key}">${goalArt(key)}<b>${count}</b></li>`).join("")}</ul>
@@ -472,7 +472,7 @@ export function playScreen(app, show) {
       title: "Level complete!",
       className: "win-panel",
       closable: false,
-      html: `<div class="win-star">${tileArt("star")}</div><div class="win-cat">${hasTeacher() ? teacherSVG("joy") : catSVG("joy")}</div>
+      html: `<div class="win-star">${tileArt("star")}</div><div class="win-cat">${teacherName() ? teacherSVG("joy") : catSVG("joy")}</div>
         <p>You won a star for the house.${topic ? ` New in your notebook: <b>${topic}</b>.` : ""}</p>
         <button class="big-button is-huge" data-close="home">Decorate</button>`,
     });

@@ -8,9 +8,11 @@ const fresh = () => ({
   level: 1,                            // the next match-3 level
   stars: 0,                            // stars that are not spent yet
   course: "code",                      // what the player is learning now
-  learned: { code: 0, trading: 0, german: 0 },    // how many mini-lessons are finished
+  learned: { code: 0, interview: 0, trading: 0, german: 0 },    // how many mini-lessons are finished
   rooms: {},                           // { living: { sofa: 1 } }: the chosen styles
+  interviews: {},                      // { hr: 80 }: the best score of each mock interview
   sound: true,
+  music: true,
 });
 
 export const state = fresh();
@@ -32,7 +34,7 @@ export function save() {
 }
 
 export function restart() {
-  const { sound } = state;
-  Object.assign(state, fresh(), { sound });
+  const { sound, music } = state;
+  Object.assign(state, fresh(), { sound, music });
   save();
 }

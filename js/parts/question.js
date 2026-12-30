@@ -2,10 +2,10 @@
 // Draws one lesson card or one question inside a panel.
 
 import { chartSVG } from "./chart.js";
-import { teacherSays } from "../art/teacher.js";
-import { hasTeacher, shuffle } from "../learning.js";
+import { shuffle, teacherName } from "../learning.js";
 import { sounds } from "../sound.js";
 import { escapeHTML } from "./panel.js";
+import { teacherSays } from "./teacher.js";
 
 const codeBox = (code) => (code ? `<pre class="code">${escapeHTML(code).replace("___", '<span class="gap">?</span>')}</pre>` : "");
 const chartBox = (step) => (step.chart ? `<div class="chart-box">${chartSVG(step.chart, step)}</div>` : "");
@@ -28,22 +28,24 @@ export const cardHTML = (step) => `
 
 // Shows a question. Calls done(true or false) after the player has answered
 // and read why. There is one try: a wrong answer shows the right one.
-export function showQuestion(place, step, done) {
+// The mock interview uses its own "button" text and "onAnswer" instead of the teacher.
+export function showQuestion(place, step, done, { button, onAnswer } = {}) {
   const isCode = Boolean(step.code) || step.options?.some((option) => option.includes("<"));
   const glue = step.sentence ? " " : "\n";
   const looksLikeCode = step.lines?.some((line) => /[=<:;(]/.test(line));
 
   function finish(right, answer) {
+    onAnswer?.(right);
     (right ? sounds.right : sounds.wrong)();
     place.querySelectorAll("button, input").forEach((control) => (control.disabled = true));
     const gap = place.querySelector(".gap");
     if (gap) gap.textContent = answer;
     place.insertAdjacentHTML("beforeend", `
       <div class="reply ${right ? "is-good" : "is-bad"}" role="status">
-        ${hasTeacher() ? teacherSays(right ? "joy" : "kind") : `<strong>${right ? "That's right!" : "Not quite."}</strong>`}
-        ${right ? "" : `<p>The answer is <code>${escapeHTML(answer)}</code></p>`}
+        ${teacherName() && !onAnswer ? teacherSays(right ? "joy" : "kind") : `<strong>${right ? "That's right!" : "Not quite."}</strong>`}
+        ${right ? "" : `<p>The answer is ${isCode ? `<code>${escapeHTML(answer)}</code>` : `<b>${escapeHTML(answer)}</b>`}</p>`}
         <p>${escapeHTML(step.why)}</p>
-        <button class="big-button">${right ? "Get my power-up" : "Keep playing"}</button>
+        <button class="big-button">${button ?? (right ? "Get my power-up" : "Keep playing")}</button>
       </div>`);
     const next = place.querySelector(".reply button");
     next.addEventListener("click", () => done(right));

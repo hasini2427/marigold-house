@@ -19,7 +19,7 @@ export const JAVASCRIPT_LESSONS = {
     learned: "A template literal uses backticks, and ${ } puts a value inside the text.",
     steps: [
       { teach: ["A <strong>template literal</strong> is a string with holes in it. It uses <strong>backticks</strong> <code>`</code>, not quotes. The backtick key is usually above Tab.", "Each hole is <code>${ }</code> with a variable inside. It is JavaScript's version of a Python f-string."], code: 'const name = "Mina";\nconsole.log(`Hello, ${name}`);', output: "Hello, Mina" },
-      { fill: "Fill the gap to log Room 7.", code: "const room = 7;\nconsole.log(`Room ___`);", options: ["${room}", "{room}", "room"], why: "JavaScript needs the catar sign as well as the curly brackets." },
+      { fill: "Fill the gap to log Room 7.", code: "const room = 7;\nconsole.log(`Room ___`);", options: ["${room}", "{room}", "room"], why: "JavaScript needs the dollar sign as well as the curly brackets." },
       { ask: "What does this print?", code: 'const n = 4;\nconsole.log("I see ${n}");', options: ["I see ${n}", "I see 4", "I see n"], why: "Those are quotes, not backticks, so the hole does not work." },
       { ask: "What does this print?", code: "const h = 9;\nconst m = 30;\nconsole.log(`${h}:${m}`);", options: ["9:30", "h:m", "39"], why: "Each hole is filled, and the colon between them is plain text." },
     ],
