@@ -26,9 +26,8 @@ export const cardHTML = (step) => `
   ${step.output ? `<p class="small">It prints:</p><pre class="printed">${escapeHTML(step.output)}</pre>` : ""}
   ${step.shows ? `<p class="small">It looks like this:</p><div class="printed">${step.shows}</div>` : ""}`;
 
-// The question with its code, sentence or chart. Given an answer, the gap is filled in.
-export const questionHTML = (step, answer = "?") => `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${lineBox(step.line)}${chartBox(step)}`
-  .replace('<span class="gap">?</span>', () => `<span class="gap">${escapeHTML(answer)}</span>`);
+// The question with its code, sentence or chart.
+export const questionHTML = (step) => `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${lineBox(step.line)}${chartBox(step)}`;
 
 // Shows a question. Calls done(true or false) after the player has answered
 // and read why. There is one try: a wrong answer shows the right one.

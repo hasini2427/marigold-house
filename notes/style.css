@@ -44,12 +44,13 @@ article > * + *, .part > * + *, .mine > * + * { margin-top: .8rem; }
   html, body { color: #1c1c1c; font-size: 10.5pt; background: #fff; }
   .top, .crumb, .near, .mine > :not(.own-print), .word svg, .notes-link, button[data-print], .ask summary { display: none !important; }
   .own-print { display: block; }
-  main { max-width: none; padding: 0; }
+  main { max-width: none; padding: 0 1px; }
   .lesson, .own-text, details, .quiz { padding: 0; background: none; }
   .words { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
   .word { min-height: 0; padding: .1rem 0; background: none; border-bottom: 1px solid #ccc; border-radius: 0; }
   .code, .printed, .line, code, .gap { color: #1c1c1c; white-space: pre-wrap; background: none; border: 1px solid #aaa; }
-  code, .gap { padding: 0 .2em; border: 0; text-decoration: underline; }
+  code, .gap { padding: 0; border: 0; }
+  .gap { padding: 0 .4em; border-bottom: 2px solid; border-radius: 0; }
   .ask details > :not(summary) { margin: 0 0 .2rem; }
   .ask, .lesson, .code, .chart-box, .word { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
