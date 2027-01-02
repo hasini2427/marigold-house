@@ -230,6 +230,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
       title: "Menu",
       html: `<div class="menu"><button class="big-button is-blue" id="sound">Sound: ${state.sound ? "on" : "off"}</button>
         <button class="big-button is-blue" id="music">Music: ${state.music ? "on" : "off"}</button>
+        <a class="big-button" href="internship/">Get an internship</a>
         <button class="text-button" id="restart">Start a new game</button></div>
         <p class="small">Trading lessons are for learning only. They are not financial advice.</p>`,
     }).addEventListener("click", (event) => {

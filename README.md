@@ -2,7 +2,7 @@
 
 A cozy match-3 game that teaches coding, interview questions, the basics of trading and German. Win levels, earn stars, and turn a dusty old house into a home with Biscuit the cat.
 
-**[Play it here](https://hasini2427.github.io/marigold-house/)**
+**[Play it here](https://hasini2427.github.io/marigold-house/)** or go straight to the **[internship page](https://hasini2427.github.io/marigold-house/internship/)**
 
 ![The whole house from above, half repaired](docs/house.png)
 
@@ -42,6 +42,19 @@ The trading lessons are for learning only. They are not financial advice.
 
 The interview questions are written for this game. The topics come from what candidates and preparation guides report, and no company has published them as its official list.
 
+## The internship page
+
+![Today's three jobs and the eight-week plan](docs/internship.png)
+
+A plan for getting a paid software internship in India, with Kai as the coach.
+
+- **Today:** one problem, one application and one level, next to an eight-week plan.
+- **Practice:** 36 Python problems in ten steps, from a first loop to dynamic programming. Your code runs in the browser with [Pyodide](https://pyodide.org), and hints come one at a time. There is also a timed test with two problems in 70 minutes.
+- **Apply:** where to apply and when, a list of your applications, messages to copy, and a check for fake internships. The dates were checked on 2 January 2027.
+- **Resume:** one page that you save as a PDF, with a check of what is missing.
+
+What you type is saved in your own browser and is not sent anywhere.
+
 ## How the code works
 
 Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
@@ -60,6 +73,10 @@ Plain HTML, CSS and JavaScript modules. There is no framework and no build step.
 | `js/art/` | The drawings: tiles, furniture, the house, the cat and the teachers |
 | `js/sound.js` | Music and sounds, made with the Web Audio API |
 | `js/state.js` | Saving and loading |
+| `internship/js/data/` | The coding problems, the plan and the places to apply |
+| `internship/js/parts/python-worker.js` | Runs your Python in its own thread, so an endless loop can't freeze the page |
+| `internship/js/parts/harness.js` | The Python code that calls your function and compares the answers |
+| `internship/js/screens/` | One file for each page |
 
 Keeping the rules apart from the drawing means they can be tested without a browser.
 
@@ -75,11 +92,12 @@ Then open <http://localhost:8000>.
 
 ## Tests
 
-With [Node.js](https://nodejs.org) installed:
+With [Node.js](https://nodejs.org) and [Python](https://www.python.org) installed:
 
 ```
 node tests/board.test.mjs
 node tests/lessons.test.mjs
+node tests/internship.test.mjs
 ```
 
-The first checks the rules, and a simple computer player wins every level to prove that it is possible. The second checks that every lesson has a card, questions and answers. `node tests/balance.mjs` uses the same player to work out how many moves each level should give.
+The first checks the rules, and a simple computer player wins every level to prove that it is possible. The second checks that every lesson has a card, questions and answers. The third runs the solution of every coding problem in Python. `node tests/balance.mjs` uses the same player to work out how many moves each level should give.

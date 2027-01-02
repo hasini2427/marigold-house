@@ -26,6 +26,8 @@ svg { display: block; }
 
 /* ---- buttons ---- */
 
+a.big-button, a.course { text-decoration: none; }
+a.course { color: inherit; }
 .big-button {
   --face: var(--green); --edge: var(--green-dark);
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;

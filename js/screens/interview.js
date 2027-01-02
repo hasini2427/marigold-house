@@ -47,7 +47,8 @@ export function interviewScreen(app, show) {
     say("I'm Kai. I'll ask what companies ask, and I'll be nicer about it. Which interview are you getting ready for?");
     place.innerHTML = `<div class="rounds">${Object.entries(ROUNDS).map(([id, round]) => `
       <button class="course" data-round="${id}"><strong>${round.name}</strong><span>${round.detail}</span>
-        ${id in state.interviews ? `<small>Your best: ${state.interviews[id]}%</small>` : ""}</button>`).join("")}</div>`;
+        ${id in state.interviews ? `<small>Your best: ${state.interviews[id]}%</small>` : ""}</button>`).join("")}
+      <a class="course" href="internship/"><strong>Get a paid internship</strong><span>An eight-week plan, coding problems, a resume and where to apply</span></a></div>`;
     place.querySelectorAll("[data-round]").forEach((button) => button.addEventListener("click", () => {
       sounds.tap();
       ask(button.dataset.round, pickQuestions(ROUNDS[button.dataset.round]), 0, []);
