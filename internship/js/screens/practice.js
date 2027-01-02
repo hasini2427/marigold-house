@@ -13,6 +13,7 @@ export function practiceScreen(page, wanted) {
   page.innerHTML = `
     <h1>Practice</h1>
     ${kaiSays("Read the idea, then try the problem for 20 minutes before you open a hint. Being stuck is the part where you learn.")}
+    <p><a class="notes-link" href="../notes/#subject/problems">Notes for all ten steps</a></p>
     <a class="test-link" href="#test"><strong>Timed test</strong><span>Two problems in 70 minutes, like the first round at Amazon${store.lastTest ? `. Last time you solved ${store.lastTest.solved} of 2, on ${niceDate(store.lastTest.day)}` : ""}</span></a>
     <div class="steps">${STEPS.map((step, i) => {
       const count = step.problems.filter(({ id }) => store.solved[id]).length;

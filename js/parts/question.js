@@ -26,6 +26,10 @@ export const cardHTML = (step) => `
   ${step.output ? `<p class="small">It prints:</p><pre class="printed">${escapeHTML(step.output)}</pre>` : ""}
   ${step.shows ? `<p class="small">It looks like this:</p><div class="printed">${step.shows}</div>` : ""}`;
 
+// The question with its code, sentence or chart. Given an answer, the gap is filled in.
+export const questionHTML = (step, answer = "?") => `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${lineBox(step.line)}${chartBox(step)}`
+  .replace('<span class="gap">?</span>', () => `<span class="gap">${escapeHTML(answer)}</span>`);
+
 // Shows a question. Calls done(true or false) after the player has answered
 // and read why. There is one try: a wrong answer shows the right one.
 // The mock interview uses its own "button" text and "onAnswer" instead of the teacher.
@@ -53,7 +57,7 @@ export function showQuestion(place, step, done, { button, onAnswer } = {}) {
     next.scrollIntoView({ block: "nearest" });
   }
 
-  const title = `<h3 class="question">${escapeHTML(step.ask ?? step.fill ?? step.order ?? step.type)}</h3>${codeBox(step.code)}${lineBox(step.line)}${chartBox(step)}`;
+  const title = questionHTML(step);
 
   if (step.options) {
     place.innerHTML = `${title}<div class="options ${isCode ? "is-code" : ""}">

@@ -1,1 +1,1 @@
-{ "private": true, "type": "module", "scripts": { "test": "node tests/board.test.mjs && node tests/lessons.test.mjs && node tests/internship.test.mjs" } }
+{ "private": true, "type": "module", "scripts": { "test": "node tests/board.test.mjs && node tests/lessons.test.mjs && node tests/notes.test.mjs && node tests/internship.test.mjs" } }

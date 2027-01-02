@@ -1,55 +1,10 @@
-/* style.css: the internship page. Buttons, cards and Kai come from ../css/base.css. */
-
-html, body { height: auto; min-height: 100%; }
-body { overflow: auto; background: #fdebc8; }
-[hidden] { display: none !important; }
-a { color: #8f3d08; text-underline-offset: 3px; }
-main { max-width: 68rem; margin: 0 auto; padding: 1.4rem 1.2rem 4rem; }
-main > * + * { margin-top: 1rem; }
-h1 { font-size: 2.1rem; line-height: 1.15; }
-h2 { font-size: 1.45rem; }
-main > h2 { margin-top: 2.2rem; }
-h3 { font-size: 1.15rem; }
-main p { max-width: 68ch; }
-main:focus-visible { outline: 0; }
-input, textarea, select { width: 100%; min-height: 46px; padding: .5rem .8rem; color: inherit; font: 600 1rem/1.45 var(--text); background: #fff; border: 2px solid #d9b981; border-radius: 12px; }
-textarea { resize: vertical; }
-label { display: block; }
-input[type="checkbox"] { flex: none; width: 24px; min-height: 24px; height: 24px; accent-color: var(--green); }
-summary { min-height: 52px; cursor: pointer; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
-.empty { padding: 1rem; background: #fff8; border-radius: 14px; }
-
-/* ---- the bar at the top ---- */
-
-.top { position: sticky; z-index: 5; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 1rem; padding: .4rem 1.2rem; background: var(--orange); box-shadow: 0 4px 0 var(--orange-dark); }
-.top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; color: #3d1f08; font: 600 1.1rem var(--title); text-decoration: none; border-radius: 12px; }
-.top nav { display: flex; gap: .2rem; }
-.top nav a[aria-current] { background: var(--cream); }
-
-/* ---- Kai ---- */
-
-.kai { max-width: 44rem; }
-.kai .teacher { width: 6.5rem; }
-.bubble { position: relative; max-width: none; margin-left: .9rem; padding: .7rem 1.1rem; background: #fff; border-radius: 18px; }
+/* style.css: the internship page. Buttons and cards come from ../css/base.css,
+   the top bar, forms and folding boxes from ../css/page.css. */
 
 /* ---- today ---- */
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
-.card { display: grid; gap: .1rem; align-content: start; padding: 1rem 1.2rem; color: inherit; text-decoration: none; background: var(--cream); border: 3px solid var(--orange); border-radius: 20px; box-shadow: 0 5px 0 var(--orange-dark); }
-.card:hover { background: #fff; }
-.card small { font-size: .95rem; }
-.card strong { font: 600 1.35rem/1.2 var(--title); }
-.card i { margin-top: .5rem; color: #3b6b1c; font-style: normal; font-weight: 800; }
 .date-note { padding: .7rem 1.1rem; background: #e2f2fd; border-radius: 14px; }
-details { background: var(--cream); border-radius: 18px; }
-details > summary { display: flex; align-items: center; gap: .8rem; padding: .5rem 1.1rem; list-style: none; }
-details > summary::-webkit-details-marker { display: none; }
-details > summary::after { content: "+"; font: 600 1.5rem/1 var(--title); }
-details[open] > summary::after { content: "–"; }
-details summary b { flex: 1; font: 600 1.2rem/1.2 var(--title); }
-details summary i { font-style: normal; white-space: nowrap; }
-.weeks, .steps { display: grid; gap: .6rem; }
+.weeks, .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
 .weeks .is-now { box-shadow: inset 0 0 0 3px var(--green); }
 .weeks summary span { white-space: nowrap; }
 .weeks ul { padding: 0 1.1rem .9rem; }
@@ -141,11 +96,7 @@ legend { padding-right: .8rem; font: 600 1.15rem var(--title); }
   .jobs li > div { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  main { padding-inline: .9rem; }
-  .top { padding: .2rem .5rem .4rem; }
-  .top a { padding: 0 .7rem; font-size: 1.05rem; }
   .top nav { width: 100%; justify-content: space-between; }
-  .kai .teacher { width: 5rem; }
   .weeks summary { flex-wrap: wrap; gap: 0 .7rem; }
   .weeks summary b { flex: 1 1 60%; }
 }

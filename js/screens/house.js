@@ -10,7 +10,6 @@ import { ROOM_ORDER, ROOMS } from "../data/rooms.js";
 import { COURSES, LESSONS } from "../learning.js";
 import { dragCamera, farView, moveCamera, nearView } from "../parts/camera.js";
 import { openPanel } from "../parts/panel.js";
-import { cardHTML } from "../parts/question.js";
 import { sounds, toggleMusic, toggleSound } from "../sound.js";
 import { restart, save, state } from "../state.js";
 import { openLevel } from "./start.js";
@@ -31,7 +30,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
       <button class="chip" id="stars" aria-label="${state.stars} stars. Open the to-do list">${tileArt("star")}<b>${state.stars}</b></button>
       <button class="chip" id="course"><span>Learning</span> <b>${COURSES[state.course].name}</b></button>
       <span class="bar-gap"></span>
-      <button class="chip" id="notes" aria-label="Notebook">${tileArt("book")}</button>
+      <a class="chip" id="notes" href="notes/" aria-label="Notes">${tileArt("book")} <b>Notes</b></a>
       <button class="chip" id="menu" aria-label="Menu"><b>☰</b></button>
     </header>
     <nav class="room-nav" aria-label="Rooms">
@@ -212,24 +211,12 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
     });
   }
 
-  function openNotes() {
-    const notes = Object.keys(COURSES).map((id) => {
-      let topic = "";
-      const cards = LESSONS[id].slice(0, state.learned[id]).map((lesson) => {
-        const heading = lesson.topic === topic ? "" : `<h4>${lesson.subject}: ${lesson.topic}</h4>`;
-        topic = lesson.topic;
-        return `${heading}<div class="note">${lesson.cards.map(cardHTML).join("")}</div>`;
-      }).join("");
-      return cards ? `<h3>${COURSES[id].name}</h3>${cards}` : "";
-    }).join("");
-    openPanel({ title: "Notebook", className: "notes-panel", html: notes || "<p>Everything you learn is kept here. Win a level to write the first page.</p>" });
-  }
-
   function openMenu() {
     openPanel({
       title: "Menu",
       html: `<div class="menu"><button class="big-button is-blue" id="sound">Sound: ${state.sound ? "on" : "off"}</button>
         <button class="big-button is-blue" id="music">Music: ${state.music ? "on" : "off"}</button>
+        <a class="big-button" href="notes/">Notes</a>
         <a class="big-button" href="internship/">Get an internship</a>
         <button class="text-button" id="restart">Start a new game</button></div>
         <p class="small">Trading lessons are for learning only. They are not financial advice.</p>`,
@@ -243,7 +230,7 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
         event.target.textContent = `Music: ${state.music ? "on" : "off"}`;
       }
       if (event.target.id === "restart") {
-        event.target.outerHTML = '<p>This empties your house and your notebook. Are you sure?</p><button class="big-button is-red" id="really">Yes, start again</button>';
+        event.target.outerHTML = '<p>This empties your house and forgets which lessons you finished. What you wrote in your notes stays. Are you sure?</p><button class="big-button is-red" id="really">Yes, start again</button>';
       }
       if (event.target.id === "really") {
         event.currentTarget.close();
@@ -264,7 +251,6 @@ export function houseScreen(app, show, { roomId = currentRoom(), says, near = fa
   app.querySelector("#tasks").addEventListener("click", openTasks);
   app.querySelector("#stars").addEventListener("click", openTasks);
   app.querySelector("#course").addEventListener("click", openCourses);
-  app.querySelector("#notes").addEventListener("click", openNotes);
   app.querySelector("#menu").addEventListener("click", openMenu);
   app.querySelector("#before").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index - 1], near: true }));
   app.querySelector("#after").addEventListener("click", () => show("house", { roomId: ROOM_ORDER[index + 1], near: true }));

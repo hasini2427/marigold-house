@@ -85,9 +85,6 @@
 .course progress::-moz-progress-bar { background: var(--green); }
 .menu { display: grid; justify-items: center; gap: .8rem; }
 .big-cat { width: 9rem; margin: 0 auto; }
-.notes-panel .panel-body { text-align: left; }
-.notes-panel h3 { font-size: 1.6rem; color: #a3480d; }
-.note { padding: .8rem 1rem; background: #fff; border-radius: 16px; }
 
 /* On wide screens the picker keeps away from the object that is changing. */
 @media (min-width: 701px) {

@@ -4,7 +4,7 @@
 
 import { tileArt } from "../art/tiles.js";
 import { getLevel } from "../data/levels.js";
-import { nextLesson, teacherLanguage } from "../learning.js";
+import { nextLesson, noteId, teacherLanguage } from "../learning.js";
 import { openPanel } from "../parts/panel.js";
 import { cardHTML } from "../parts/question.js";
 import { teacherSays } from "../parts/teacher.js";
@@ -48,6 +48,7 @@ export function openLevel(show) {
       place.innerHTML = `
         ${teacherLanguage() ? teacherSays("talk", name) : `<p>${name}</p>`}
         <div class="lesson">${cardHTML(cards[index])}</div>
+        <p><a class="notes-link" href="notes/#topic/${noteId(state.course, lesson.subject, lesson.topic)}" target="_blank">Notes for this topic</a></p>
         <div class="foot"><button class="big-button is-huge">Got it</button></div>`;
       place.querySelector(".big-button").addEventListener("click", () => {
         sounds.tap();

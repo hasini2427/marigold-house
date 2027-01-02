@@ -473,7 +473,7 @@ export function playScreen(app, show) {
       className: "win-panel",
       closable: false,
       html: `<div class="win-star">${tileArt("star")}</div><div class="win-cat">${teacherLanguage() ? kaiSVG("joy") : catSVG("joy")}</div>
-        <p>You won a star for the house.${topic ? ` New in your notebook: <b>${topic}</b>.` : ""}</p>
+        <p>You won a star for the house.${topic ? ` You learned <b>${topic}</b>. It is in your notes.` : ""}</p>
         <button class="big-button is-huge" data-close="home">Decorate</button>`,
     });
     if (answer) show("house");

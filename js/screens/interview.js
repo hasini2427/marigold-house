@@ -5,7 +5,7 @@
 import { kaiSVG } from "../art/kai.js";
 import { tileArt } from "../art/tiles.js";
 import { OPEN, ROUNDS } from "../data/interview-rounds.js";
-import { LESSONS, shuffle } from "../learning.js";
+import { LESSONS, noteId, shuffle } from "../learning.js";
 import { askPanel, escapeHTML } from "../parts/panel.js";
 import { showQuestion } from "../parts/question.js";
 import { speakEnglish } from "../parts/speak.js";
@@ -15,15 +15,16 @@ import { save, state } from "../state.js";
 
 const QUICK = 6;
 const OWN_WORDS = 2;
+const OWN_WORDS_NOTE = noteId("interview", "", "In your own words");
 const PASS = 70;      // per cent
 
 // A list of questions, each with the topic to practise if it goes wrong.
 function pickQuestions({ subjects, open }) {
   const quick = LESSONS.interview.filter((lesson) => subjects.includes(lesson.subject))
-    .flatMap((lesson) => lesson.questions.map((step) => ({ step, topic: `${lesson.subject}: ${lesson.topic}` })));
+    .flatMap((lesson) => lesson.questions.map((step) => ({ step, topic: `${lesson.subject}: ${lesson.topic}`, note: noteId("interview", lesson.subject, lesson.topic) })));
   // Coding examples need their own card, so they are left for the lessons.
   const alone = quick.filter(({ step }) => !/\b(example|that query|fact\(|next\(\)|kwargs|this answer)/.test(step.ask ?? step.type ?? ""));
-  return [...shuffle(alone).slice(0, QUICK), ...shuffle(open).slice(0, OWN_WORDS).map((id) => ({ own: OPEN[id], topic: OPEN[id].ask }))];
+  return [...shuffle(alone).slice(0, QUICK), ...shuffle(open).slice(0, OWN_WORDS).map((id) => ({ own: OPEN[id], topic: OPEN[id].ask, note: OWN_WORDS_NOTE }))];
 }
 
 export function interviewScreen(app, show) {
@@ -55,11 +56,11 @@ export function interviewScreen(app, show) {
     }));
   }
 
-  // Asks question number "index". "results" holds { score, topic } for the ones before it.
+  // Asks question number "index". "results" holds { score, topic, note } for the ones before it.
   function ask(roundId, questions, index, results) {
     if (index === questions.length) return finish(roundId, results);
-    const { step, own, topic } = questions[index];
-    const next = (score) => ask(roundId, questions, index + 1, [...results, { score, topic }]);
+    const { step, own, topic, note } = questions[index];
+    const next = (score) => ask(roundId, questions, index + 1, [...results, { score, topic, note }]);
     count.hidden = false;
     count.innerHTML = `Question <b>${index + 1}</b> of ${questions.length}`;
     app.querySelector(".talk").scrollTop = 0;
@@ -106,14 +107,14 @@ export function interviewScreen(app, show) {
     state.interviews[roundId] = Math.max(best, percent);
     if (firstPass) state.stars += 1;
     save();
-    const weak = [...new Set(results.filter(({ score }) => score < 0.6).map(({ topic }) => topic))];
+    const weak = [...new Map(results.filter(({ score }) => score < 0.6).map(({ topic, note }) => [topic, note]))];
     count.hidden = true;
     (percent >= PASS ? sounds.win : sounds.right)();
     say(percent >= PASS ? "That was a strong interview. I'd call you back." : "You're not there yet, and that's what practice is for. Here is what to look at.", percent >= PASS ? "joy" : "kind");
     place.innerHTML = `
       <p class="score"><b>${percent}%</b> ${percent >= PASS ? "Passed" : `You need ${PASS}% to pass`}</p>
       ${firstPass ? `<p class="stars-line">${tileArt("star")} A star for your first pass!</p>` : ""}
-      ${weak.length ? `<h3>Practise these</h3><ul class="weak">${weak.map((topic) => `<li>${escapeHTML(topic)}</li>`).join("")}</ul>` : "<p>Nothing to repeat this time.</p>"}
+      ${weak.length ? `<h3>Practise these</h3><p>Tap one to read the notes.</p><ul class="weak">${weak.map(([topic, note]) => `<li><a class="notes-link" href="notes/#topic/${note}" target="_blank">${escapeHTML(topic)}</a></li>`).join("")}</ul>` : "<p>Nothing to repeat this time.</p>"}
       <div class="finish"><button class="big-button is-huge" id="again">Try another</button><button class="big-button is-huge is-blue" id="home">Go home</button></div>`;
     place.querySelector("#again").addEventListener("click", chooseRound);
     place.querySelector("#home").addEventListener("click", () => show("house"));

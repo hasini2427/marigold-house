@@ -44,6 +44,9 @@ export const LESSONS = Object.fromEntries(Object.entries(COURSES).map(([id, { bo
   Object.entries(books).flatMap(([subject, lessons]) => Object.values(lessons).flatMap((lesson) => cut(subject, lesson))),
 ]));
 
+// The name of a topic in the address of the notes page.
+export const noteId = (course, subject, topic) => `${course} ${subject} ${topic}`.toLowerCase().replace(/[^\p{L}\d]+/gu, "-").replace(/^-|-$/g, "");
+
 export const teacherLanguage = () => COURSES[state.course].teacher;
 
 export const nextLesson = () => LESSONS[state.course][state.learned[state.course]];
